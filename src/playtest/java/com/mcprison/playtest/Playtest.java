@@ -85,6 +85,11 @@ public class Playtest implements ClientModInitializer {
 		this.scene("wake up", this::wakeUp);
 		this.scene("tools", this::tools);
 		this.scene("capture", this::capture);
+		if (Boolean.getBoolean("mcprison.playtest.quick")) {
+			this.scene("escape", this::escape);
+			this.finish();
+			return;
+		}
 		this.scene("roll call missed", this::missRollCall);
 		this.scene("roll call attended", this::attendRollCall);
 		this.scene("schedule", this::schedule);
@@ -102,6 +107,10 @@ public class Playtest implements ClientModInitializer {
 			this.waitTicks(100);
 		});
 		this.scene("tour 3", () -> this.tour("seed3"));
+		this.finish();
+	}
+
+	private void finish() {
 		this.report("DONE");
 		this.mc.execute(this.mc::stop);
 	}

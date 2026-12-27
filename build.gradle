@@ -52,7 +52,12 @@ loom {
 	}
 }
 
+configurations {
+	productionRuntimeMods
+}
+
 dependencies {
+	productionRuntimeMods "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	mappings loom.officialMojangMappings()
 	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
@@ -81,4 +86,25 @@ tasks.withType(JavaCompile).configureEach {
 java {
 	sourceCompatibility = JavaVersion.VERSION_21
 	targetCompatibility = JavaVersion.VERSION_21
+}
+
+// Plays the released jar itself in a normal, obfuscated client: ./gradlew prodClient
+tasks.register("playtestJar", Jar) {
+	from sourceSets.playtest.output
+	archiveClassifier = "playtest-dev"
+	destinationDirectory = layout.buildDirectory.dir("playtest-libs")
+}
+
+tasks.register("remapPlaytestJar", net.fabricmc.loom.task.RemapJarTask) {
+	inputFile = tasks.named("playtestJar").flatMap { it.archiveFile }
+	classpath.from(sourceSets.playtest.compileClasspath)
+	addNestedDependencies = false
+	archiveClassifier = "playtest"
+	destinationDirectory = layout.buildDirectory.dir("playtest-libs")
+}
+
+tasks.register("prodClient", net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+	mods.from(configurations.productionRuntimeMods, tasks.named("remapPlaytestJar"))
+	runDir = layout.buildDirectory.dir("playtest")
+	jvmArgs.add("-Dmcprison.playtest.quick=true")
 }

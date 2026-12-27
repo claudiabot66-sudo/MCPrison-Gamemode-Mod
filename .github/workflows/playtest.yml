@@ -7,6 +7,15 @@ permissions:
   contents: read
 jobs:
   client:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: playtest
+            run: tools/playtest.sh
+          - name: released-jar
+            run: tools/playtest.sh prodClient
+    name: ${{ matrix.name }}
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
@@ -24,11 +33,11 @@ jobs:
           key: gradle-${{ hashFiles('gradle.properties', 'build.gradle', 'gradle/wrapper/gradle-wrapper.properties') }}
           restore-keys: gradle-
       - run: sudo apt-get update && sudo apt-get install -y xvfb libgl1-mesa-dri libglx-mesa0 libegl1 libopenal1 ffmpeg
-      - run: tools/playtest.sh
+      - run: ${{ matrix.run }}
       - if: always()
         run: ffmpeg -loglevel error -y -i build/playtest/sound.wav -b:a 96k build/playtest/shots/sound.mp3 || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: playtest
+          name: ${{ matrix.name }}
           path: build/playtest/shots
