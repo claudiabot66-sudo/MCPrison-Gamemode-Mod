@@ -22,6 +22,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.phys.shapes.Shapes;
 
 /** Break times and tools for these blocks live in {@link com.mcprison.game.BreakRules}, not in their hardness. */
 public final class ModBlocks {
@@ -40,6 +41,8 @@ public final class ModBlocks {
 	public static final Block PRISON_SINK = register("prison_sink",
 			p -> new PrisonFixtureBlock(p, PrisonFixtureBlock.SINK_SHAPE, SoundEvents.BUCKET_FILL), metal().noOcclusion());
 	public static final Block CAFETERIA_TABLE = register("cafeteria_table", CafeteriaTableBlock::new, metal().noOcclusion());
+	public static final Block WASHING_MACHINE = register("washing_machine",
+			p -> new PrisonFixtureBlock(p, Shapes.block(), SoundEvents.BUBBLE_COLUMN_WHIRLPOOL_INSIDE), metal());
 	public static final Block PRISON_LOCKER = register("prison_locker", PrisonLockerBlock::new,
 			metal().noOcclusion().pushReaction(PushReaction.BLOCK));
 	public static final Block CHAIN_LINK_FENCE = register("chain_link_fence", PrisonBarsBlock::new,

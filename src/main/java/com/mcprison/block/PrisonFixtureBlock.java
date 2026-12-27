@@ -22,7 +22,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** Toilet and sink: plumbing that faces into the room and makes a noise when used. */
+/** Toilet, sink and washing machine: plumbing that faces into the room and makes a noise when used. */
 public class PrisonFixtureBlock extends HorizontalDirectionalBlock {
 	/** Shapes are given for a block facing north. */
 	public static final VoxelShape TOILET_SHAPE = Shapes.or(box(3, 0, 1, 13, 9, 13), box(3, 9, 12, 13, 16, 16));

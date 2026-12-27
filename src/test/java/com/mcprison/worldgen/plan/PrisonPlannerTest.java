@@ -332,7 +332,7 @@ class PrisonPlannerTest {
 				}
 			}
 			forEachBlock(g, (p, state) -> {
-				if (!state.equals(Blocks.AIR)) {
+				if (!g.isAir(p)) {
 					assertTrue(grounded.contains(p), state + " floats at " + p);
 				}
 			});

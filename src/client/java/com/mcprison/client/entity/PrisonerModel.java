@@ -23,7 +23,8 @@ public class PrisonerModel extends PrisonHumanoidModel<PrisonerEntity> {
 	}
 
 	static boolean isSitting(PrisonerEntity prisoner) {
-		return prisoner.getActivity() == PrisonerActivity.REST && !prisoner.isKnockedOut();
+		return (prisoner.getActivity() == PrisonerActivity.REST || prisoner.getActivity() == PrisonerActivity.EAT_SEATED)
+				&& !prisoner.isKnockedOut();
 	}
 
 	@Override
@@ -38,7 +39,7 @@ public class PrisonerModel extends PrisonHumanoidModel<PrisonerEntity> {
 				rightArm.zRot = 0.03F;
 				leftArm.zRot = -0.03F;
 			}
-			case EAT -> {
+			case EAT, EAT_SEATED -> {
 				float bite = Math.max(0.0F, wave(age, 0.15F, 1.0F));
 				rightArm.xRot = -0.7F - 0.9F * bite;
 				rightArm.yRot = -0.35F * bite;

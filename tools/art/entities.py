@@ -223,6 +223,8 @@ def draw_prisoner(index, skin, hair, style, number, beard=None, stripes=False, s
         s.box("hat", "top", 0, 0, 7, 7, GUNMETAL[3])
         s.box("hat", "top", 2, 2, 5, 5, GUNMETAL[4])
     s.save(f"entity/prisoner/prisoner_{index}")
+    shut_eyes(s, skin)
+    s.save(f"entity/prisoner/prisoner_{index}_asleep")
 
 
 def draw_guard(index, skin, hair, beard=None, shades=False):
@@ -306,6 +308,14 @@ def draw_guard(index, skin, hair, beard=None, shades=False):
     rect(s.img, 27, 0, 30, 0, GUNMETAL[3])
     draw_guard_gear(s)
     s.save(f"entity/guard/guard_{index}")
+    if not shades:
+        shut_eyes(s, skin)
+    s.save(f"entity/guard/guard_{index}_asleep")
+
+
+def shut_eyes(s, skin):
+    for x in (1, 5):
+        s.box("head", "front", x, 4, x + 1, 4, skin[0])
 
 
 def draw_guard_gear(s):

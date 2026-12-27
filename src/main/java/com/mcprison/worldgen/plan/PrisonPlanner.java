@@ -114,6 +114,7 @@ public final class PrisonPlanner {
 		addGate();
 		addTowers();
 		addGrounds();
+		plan.glow();
 		return new PrisonPlan(seed, plan.grid, SURFACE, walls, List.copyOf(plan.rooms), playerCellsFirst(),
 				List.copyOf(plan.doors), List.copyOf(patrols), List.copyOf(towerPosts),
 				List.copyOf(plan.containers), hideTools(), List.copyOf(escapeRoutes));

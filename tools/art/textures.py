@@ -142,6 +142,29 @@ def props():
         vent.putpixel((x, y), STEEL[0])
     save(vent, "block/vent_frame")
 
+    washer = fill(LINEN, 3, "washer", clusters=10)
+    bevel(washer, 0, 0, 15, 15, LINEN[5], LINEN[0])
+    save(washer.copy(), "block/washer_side")
+    # Control strip: detergent drawer, dial and lamp.
+    rect(washer, 1, 1, 14, 3, LINEN[1])
+    rect(washer, 2, 2, 6, 2, LINEN[4])
+    rect(washer, 9, 1, 10, 2, GUNMETAL[2])
+    washer.putpixel((13, 2), RED[4])
+    # Round door: a steel ring around dark glass, with laundry in the water.
+    for y in range(16):
+        for x in range(16):
+            r = math.hypot(x - 7.5, y - 9.5)
+            if r < 5.2:
+                tone = STEEL[4 if x + y < 17 else 2]
+                if r < 3.8:
+                    tone = GUNMETAL[1] if y < 9 else WATER[2]
+                washer.putpixel((x, y), tone)
+    for x, y in ((6, 10), (7, 10), (7, 11), (8, 11), (9, 11), (9, 12)):
+        washer.putpixel((x, y), ORANGE[3])
+    for x, y in ((5, 8), (6, 7), (7, 7)):
+        washer.putpixel((x, y), WATER[4])
+    save(washer, "block/washer_front")
+
     mesh = new()
     for y in range(16):
         for x in range(16):

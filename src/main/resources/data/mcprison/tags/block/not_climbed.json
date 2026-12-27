@@ -1,0 +1,27 @@
+{
+  "values": [
+    "mcprison:cafeteria_table",
+    "mcprison:washing_machine",
+    "mcprison:prison_locker",
+    "mcprison:prison_sink",
+    "mcprison:prison_toilet",
+    "#minecraft:anvil",
+    "minecraft:barrel",
+    "minecraft:bookshelf",
+    "minecraft:cauldron",
+    "minecraft:crafting_table",
+    "minecraft:dark_oak_planks",
+    "minecraft:fletching_table",
+    "minecraft:furnace",
+    "minecraft:grindstone",
+    "minecraft:iron_block",
+    "minecraft:lectern",
+    "minecraft:smithing_table",
+    "minecraft:smoker",
+    "minecraft:smooth_quartz",
+    "minecraft:stonecutter",
+    "minecraft:light_gray_wool",
+    "minecraft:orange_wool",
+    "minecraft:white_wool"
+  ]
+}

@@ -50,8 +50,8 @@
   "title.mcprison.escaped.subtitle": "Freedom at last",
   "message.mcprison.intro": "Search lockers for materials, eat in the cafeteria to get a spoon, and craft tools in your inventory. Be in the yard for every roll call.",
   "message.mcprison.lockdown_over": "The lockdown is over.",
-  "message.mcprison.repaired": "The guards repaired %s blocks.",
-  "message.mcprison.confiscated": "The guards confiscated %s items.",
+  "message.mcprison.repaired": "Blocks repaired by the guards: %s",
+  "message.mcprison.confiscated": "Items confiscated by the guards: %s",
   "message.mcprison.no_meal": "The cafeteria is only serving at meal times",
   "message.mcprison.already_ate": "You already had your meal",
   "message.mcprison.locker_empty": "Nothing in here today",
@@ -120,5 +120,6 @@
   "subtitles.mcprison.block_breach": "Barrier gives way",
   "subtitles.mcprison.caught": "Prisoner caught",
   "subtitles.mcprison.escape": "Prisoner escapes",
-  "message.mcprison.new_sentence": "Want another go? Use /prison new for a fresh prison."
+  "message.mcprison.new_sentence": "Want another go? Use /prison new for a fresh prison.",
+  "block.mcprison.washing_machine": "Washing Machine"
 }

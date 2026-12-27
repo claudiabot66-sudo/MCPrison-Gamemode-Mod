@@ -14,6 +14,8 @@ public final class ModTags {
 	public static final TagKey<Block> NEEDS_SCREWDRIVER = block("needs_screwdriver");
 	public static final TagKey<Block> NEEDS_WIRE_CUTTERS = block("needs_wire_cutters");
 	public static final TagKey<Block> NEEDS_FILE = block("needs_file");
+	/** Waist-high furniture that prisoners and guards walk around instead of climbing over. */
+	public static final TagKey<Block> NOT_CLIMBED = block("not_climbed");
 	/** Items guards confiscate, and arrest a player for holding. */
 	public static final TagKey<Item> CONTRABAND = TagKey.create(Registries.ITEM, MCPrison.id("contraband"));
 

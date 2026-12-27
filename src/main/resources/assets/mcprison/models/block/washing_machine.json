@@ -1,0 +1,48 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "mcprison:block/washer_side",
+    "washer_front": "mcprison:block/washer_front",
+    "washer_side": "mcprison:block/washer_side"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#washer_front",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#washer_side",
+          "cullface": "south"
+        },
+        "east": {
+          "texture": "#washer_side",
+          "cullface": "east"
+        },
+        "west": {
+          "texture": "#washer_side",
+          "cullface": "west"
+        },
+        "up": {
+          "texture": "#washer_side",
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#washer_side",
+          "cullface": "down"
+        }
+      }
+    }
+  ]
+}

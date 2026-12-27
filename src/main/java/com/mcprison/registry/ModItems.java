@@ -48,6 +48,7 @@ public final class ModItems {
 		block("prison_toilet", ModBlocks.PRISON_TOILET);
 		block("prison_sink", ModBlocks.PRISON_SINK);
 		block("cafeteria_table", ModBlocks.CAFETERIA_TABLE);
+		block("washing_machine", ModBlocks.WASHING_MACHINE);
 		register("prison_locker", new DoubleHighBlockItem(ModBlocks.PRISON_LOCKER, new Item.Properties()));
 		block("chain_link_fence", ModBlocks.CHAIN_LINK_FENCE);
 		block("razor_wire", ModBlocks.RAZOR_WIRE);

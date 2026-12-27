@@ -327,6 +327,8 @@ def furniture():
             box(7, 0, 10, 9, 7, 12, "gunmetal", skip=("up",))]
     horizontal("prison_sink", sink, "steel")
 
+    horizontal("washing_machine", [box(0, 0, 0, 16, 16, 16, "washer_side", faces={"north": "washer_front"})], "washer_side")
+
     model("cafeteria_table", [
         box(0, 14, 0, 16, 16, 16, "steel", faces={"up": "table_top"}),
         box(6, 1, 6, 10, 14, 10, "gunmetal", skip=("up", "down")),
@@ -399,7 +401,7 @@ def flat_items():
 NAMES = {
     "block": ["prison_wall", "cracked_prison_wall", "prison_floor", "reinforced_concrete", "cell_bars",
               "cell_door", "security_door", "vent_cover", "prison_bed", "prison_toilet", "prison_sink",
-              "cafeteria_table", "prison_locker", "chain_link_fence", "razor_wire", "searchlight", "alarm"],
+              "cafeteria_table", "washing_machine", "prison_locker", "chain_link_fence", "razor_wire", "searchlight", "alarm"],
     "item": ["spoon", "makeshift_pickaxe", "screwdriver", "wire_cutters", "file", "guard_baton",
              "guard_keycard", "prison_meal", "contraband_pouch", "prisoner_spawn_egg", "guard_spawn_egg"],
     "entity": ["prisoner", "guard"],

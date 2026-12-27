@@ -1,6 +1,7 @@
 package com.mcprison.worldgen.plan;
 
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
@@ -20,6 +21,10 @@ final class PlanBuilder {
 	static final int CEILING = SURFACE + 5;
 	static final int UPPER_FEET = CEILING + 1;
 	static final int UPPER_CEILING = CEILING + 5;
+
+	/** Rooms people spend the day in. The vents stay gloomy. */
+	private static final Set<RoomKind> BRIGHT = EnumSet.complementOf(
+			EnumSet.of(RoomKind.VENT, RoomKind.YARD, RoomKind.TOWER, RoomKind.GROUNDS));
 
 	final Random random;
 	final BlockGrid grid;
@@ -101,6 +106,25 @@ final class PlanBuilder {
 			for (int j = 0; j < along; j++) {
 				grid.set(f.at(f.width() * (2 * i + 1) / (2 * across), ceiling, f.depth() * (2 * j + 1) / (2 * along)),
 						Blocks.LAMP);
+			}
+		}
+	}
+
+	/** Fills in the light between the lamps, which on their own leave rooms gloomy at head height and below. */
+	void glow() {
+		for (Room room : rooms) {
+			if (!BRIGHT.contains(room.kind())) {
+				continue;
+			}
+			Box in = room.interior();
+			for (int y = in.y0() + 2; y <= in.y1(); y += UPPER_FEET - FEET) {
+				for (int x = in.x0() + (in.x1() - in.x0()) % 3 / 2; x <= in.x1(); x += 3) {
+					for (int z = in.z0() + (in.z1() - in.z0()) % 3 / 2; z <= in.z1(); z += 3) {
+						if (grid.isAir(new Pos(x, y, z))) {
+							grid.set(x, y, z, Blocks.GLOW);
+						}
+					}
+				}
 			}
 		}
 	}

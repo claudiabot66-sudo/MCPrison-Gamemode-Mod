@@ -717,13 +717,14 @@ public final class PrisonGame {
 		}
 		player.setRespawnPosition(Level.OVERWORLD, this.surface(player.blockPosition()), player.getYRot(), true, false);
 		player.playNotifySound(ModSounds.ESCAPE, SoundSource.PLAYERS, 1.0F, 1.0F);
-		title(player, Component.translatable("title.mcprison.escaped").withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD),
-				Component.translatable("title.mcprison.escaped.subtitle"));
 		award(player, "escape");
 		player.sendSystemMessage(Component.translatable("message.mcprison.new_sentence").withStyle(ChatFormatting.GRAY));
 		int seconds = (int) ((this.level().getGameTime() - prisoner.arrivedAt) / 20);
 		if (ServerPlayNetworking.canSend(player, ModNetworking.EscapedPayload.TYPE)) {
 			ServerPlayNetworking.send(player, new ModNetworking.EscapedPayload(this.day(), prisoner.timesCaught, prisoner.blocksBroken, seconds));
+		} else {
+			title(player, Component.translatable("title.mcprison.escaped").withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD),
+					Component.translatable("title.mcprison.escaped.subtitle"));
 		}
 		if (this.isLockdown() && this.prisoners().isEmpty()) {
 			this.endLockdown();

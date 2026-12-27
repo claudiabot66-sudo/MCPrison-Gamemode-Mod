@@ -18,7 +18,7 @@ STATES = {
     "cell_bars": PANE, "chain_link_fence": PANE, "razor_wire": PANE, "cell_door": DOOR, "security_door": DOOR,
     "vent_cover": dict(facing=FACING, half=("bottom", "top"), open=BOOL),
     "prison_bed": dict(facing=FACING, part=("foot", "head")), "prison_toilet": dict(facing=FACING),
-    "prison_sink": dict(facing=FACING), "prison_locker": dict(facing=FACING, half=("lower", "upper")),
+    "prison_sink": dict(facing=FACING), "washing_machine": dict(facing=FACING), "prison_locker": dict(facing=FACING, half=("lower", "upper")),
     "searchlight": dict(facing=FACING, lit=BOOL), "alarm": dict(facing=FACING, lit=BOOL),
 }
 # Parallel faces closer than this many pixels can flicker at a distance.

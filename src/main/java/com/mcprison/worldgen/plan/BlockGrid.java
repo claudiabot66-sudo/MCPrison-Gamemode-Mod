@@ -35,7 +35,8 @@ public final class BlockGrid {
 	}
 
 	public boolean isAir(Pos p) {
-		return get(p).equals(Blocks.AIR);
+		String state = get(p);
+		return state.equals(Blocks.AIR) || state.equals(Blocks.GLOW);
 	}
 
 	public void set(int x, int y, int z, String state) {

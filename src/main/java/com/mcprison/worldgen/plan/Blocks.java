@@ -13,6 +13,8 @@ final class Blocks {
 	static final String TABLE = "mcprison:cafeteria_table";
 	static final String ROOF = "minecraft:smooth_stone";
 	static final String LAMP = "minecraft:sea_lantern";
+	/** Invisible, and as good as air to everyone walking through it. */
+	static final String GLOW = "minecraft:light[level=15]";
 	static final String LANTERN = "minecraft:lantern[hanging=true]";
 
 	private Blocks() {
@@ -38,6 +40,10 @@ final class Blocks {
 
 	static String bed(Side headSide, boolean head) {
 		return "mcprison:prison_bed[facing=" + headSide + ",part=" + (head ? "head" : "foot") + "]";
+	}
+
+	static String washer(Side front) {
+		return facing("mcprison:washing_machine", front);
 	}
 
 	/** A stool or bench: the backrest is on {@code back}. */

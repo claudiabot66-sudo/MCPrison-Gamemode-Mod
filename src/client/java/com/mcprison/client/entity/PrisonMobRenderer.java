@@ -12,19 +12,24 @@ abstract class PrisonMobRenderer<T extends PrisonMob, M extends PrisonHumanoidMo
 	private static final float PLAYER_SCALE = 0.9375F;
 
 	private final ResourceLocation[] textures;
+	/** The same skins with their eyes shut. */
+	private final ResourceLocation[] asleep;
 
 	protected PrisonMobRenderer(EntityRendererProvider.Context context, M model, String name, int variants) {
 		super(context, model, 0.5F);
 		this.textures = new ResourceLocation[variants];
+		this.asleep = new ResourceLocation[variants];
 		for (int i = 0; i < variants; i++) {
 			textures[i] = ResourceLocation.fromNamespaceAndPath("mcprison",
 					"textures/entity/" + name + "/" + name + "_" + i + ".png");
+			asleep[i] = ResourceLocation.fromNamespaceAndPath("mcprison",
+					"textures/entity/" + name + "/" + name + "_" + i + "_asleep.png");
 		}
 	}
 
 	@Override
 	public ResourceLocation getTextureLocation(T entity) {
-		return textures[entity.getVariant()];
+		return (entity.isSleeping() || entity.isKnockedOut() ? asleep : textures)[entity.getVariant()];
 	}
 
 	@Override

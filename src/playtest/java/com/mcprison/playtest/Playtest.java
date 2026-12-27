@@ -26,6 +26,7 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.itemgroup.v1.FabricCreativeInventoryScreen;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -384,8 +385,15 @@ public class Playtest implements ClientModInitializer {
 					Mob mob = this.mobs(type).get(index);
 					mob.setNoAi(true);
 					Vec3 eye = mob.getEyePosition();
-					double angle = Math.toRadians(mob.yBodyRot + (index == 0 ? 25 : 150));
-					return new Vec3[] {eye.add(-Math.sin(angle) * 1.9, 0.1, Math.cos(angle) * 1.9), eye.add(0, -0.6, 0)};
+					Vec3 camera = eye;
+					for (int turn = 0; turn < 360; turn += 30) {
+						double angle = Math.toRadians(mob.yBodyRot + (index == 0 ? 25 : 150) + turn);
+						camera = eye.add(-Math.sin(angle) * 1.9, 0.1, Math.cos(angle) * 1.9);
+						if (this.clearance(player, eye, camera) > 1.85) {
+							break;
+						}
+					}
+					return new Vec3[] {camera, eye.add(0, -0.6, 0)};
 				});
 				this.view(view[0], view[1]);
 				this.shot("closeup_" + type.getSimpleName() + i);
@@ -480,13 +488,9 @@ public class Playtest implements ClientModInitializer {
 			this.mc.setScreen(screen);
 			for (CreativeModeTab tab : BuiltInRegistries.CREATIVE_MODE_TAB) {
 				if (tab.getDisplayName().getString().equals("MC Prison")) {
-					try {
-						var select = CreativeModeInventoryScreen.class.getDeclaredMethod("selectTab", CreativeModeTab.class);
-						select.setAccessible(true);
-						select.invoke(screen, tab);
-					} catch (ReflectiveOperationException e) {
-						throw new IllegalStateException(e);
-					}
+					FabricCreativeInventoryScreen pages = (FabricCreativeInventoryScreen) screen;
+					pages.switchToPage(pages.getPage(tab));
+					pages.setSelectedItemGroup(tab);
 				}
 			}
 			return null;
@@ -505,7 +509,7 @@ public class Playtest implements ClientModInitializer {
 		BlockPos corner = this.layout().origin().offset(0, 120, -80);
 		this.onServer(player -> {
 			ServerLevel level = player.serverLevel();
-			for (int x = -4; x <= 44; x++) {
+			for (int x = -4; x <= 60; x++) {
 				for (int z = -8; z <= 8; z++) {
 					level.setBlockAndUpdate(corner.offset(x, -1, z), Blocks.SMOOTH_STONE.defaultBlockState());
 				}
@@ -546,7 +550,7 @@ public class Playtest implements ClientModInitializer {
 		});
 		this.camera(true);
 		this.time(6000);
-		for (int i = 0; i < 6; i++) {
+		for (int i = 0; i < 7; i++) {
 			Vec3 middle = Vec3.atBottomCenterOf(corner.offset(i * 9 + 3, 1, 1));
 			this.view(middle.add(-2.5, 2.2, -5.5), middle);
 			this.shot("blocks_front_" + i);
@@ -634,7 +638,12 @@ public class Playtest implements ClientModInitializer {
 		Set<RoomType> seen = new HashSet<>();
 		for (PrisonRoom room : layout.rooms()) {
 			if (seen.add(room.type())) {
-				this.cornerView(room.bounds());
+				if (room.type() == RoomType.PERIMETER && !room.spots().isEmpty()) {
+					Vec3 eye = Vec3.atBottomCenterOf(room.spots().getFirst()).add(0, 2.6, 0);
+					this.view(eye, new Vec3(centre.x, eye.y, centre.z));
+				} else {
+					this.cornerView(room.bounds());
+				}
 				this.shot(name + "_" + room.type().getSerializedName());
 			}
 		}
@@ -875,11 +884,32 @@ public class Playtest implements ClientModInitializer {
 		this.waitRendered();
 	}
 
-	/** From an upper corner of the room across to the opposite floor. */
+	/** From the upper corner of the room with the clearest view across to the opposite floor. */
 	private void cornerView(BoundingBox box) throws InterruptedException {
 		double y = Math.min(box.maxY() + 0.6, box.minY() + 3.2);
-		Vec3 eye = new Vec3(box.minX() + 0.3, y, box.minZ() + 0.3);
-		this.view(eye, new Vec3(box.maxX() + 1, box.minY() + 0.5, box.maxZ() + 1));
+		Vec3[] best = this.onServer(player -> {
+			Vec3[] views = null;
+			double clearest = -1;
+			for (int corner = 0; corner < 4; corner++) {
+				boolean east = (corner & 1) != 0;
+				boolean south = (corner & 2) != 0;
+				Vec3 eye = new Vec3(east ? box.maxX() + 0.7 : box.minX() + 0.3, y, south ? box.maxZ() + 0.7 : box.minZ() + 0.3);
+				Vec3 target = new Vec3(east ? box.minX() : box.maxX() + 1, box.minY() + 0.5, south ? box.minZ() : box.maxZ() + 1);
+				double clear = this.clearance(player, eye, target) / eye.distanceTo(target);
+				if (clear > clearest) {
+					clearest = clear;
+					views = new Vec3[] {eye, target};
+				}
+			}
+			return views;
+		});
+		this.view(best[0], best[1]);
+	}
+
+	/** How far one can see from one point towards another. */
+	private double clearance(ServerPlayer player, Vec3 from, Vec3 to) {
+		return player.level().clip(new net.minecraft.world.level.ClipContext(from, to, net.minecraft.world.level.ClipContext.Block.OUTLINE,
+				net.minecraft.world.level.ClipContext.Fluid.NONE, player)).getLocation().distanceTo(from);
 	}
 
 	private BlockPos openSpotNear(BlockPos pos) {

@@ -203,7 +203,7 @@ final class RoomFurnisher {
 
 	private void laundry() {
 		for (int v = 1; v < lastV(); v++) {
-			String washer = Blocks.facing("minecraft:dropper", left());
+			String washer = Blocks.washer(left());
 			if (v % 3 != 0) {
 				put(lastU(), v, washer);
 				putAbove(lastU(), v, washer);
