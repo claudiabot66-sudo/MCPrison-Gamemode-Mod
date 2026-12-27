@@ -341,18 +341,26 @@ public class Playtest implements ClientModInitializer {
 				new Stop(4000, SchedulePeriod.WORK), new Stop(8500, SchedulePeriod.YARD_TIME), new Stop(14000, SchedulePeriod.SHOWERS),
 				new Stop(15500, SchedulePeriod.LIGHTS_OUT))) {
 			this.time(2 * 24000 + stop.time());
-			this.waitTicks(700);
-			PrisonLayout layout = this.layout();
 			RoomType type = stop.period().destination();
-			String counts = this.onServer(player -> {
-				List<PrisonerEntity> prisoners = this.mobs(PrisonerEntity.class);
-				long there = prisoners.stream().filter(mob -> type == RoomType.CELL_BLOCK ? layout.cellAt(mob.blockPosition()) != null
-						: layout.rooms(type).stream().anyMatch(room -> room.bounds().inflatedBy(1).isInside(mob.blockPosition()))).count();
-				return there + " of " + prisoners.size();
-			});
-			this.report("INFO " + stop.period().id() + ": " + counts + " prisoners in " + type.getSerializedName());
-			String[] parts = counts.split(" of ");
-			this.check("most prisoners follow " + stop.period().id(), Integer.parseInt(parts[0]) * 4 >= Integer.parseInt(parts[1]) * 3);
+			PrisonLayout layout = this.layout();
+			int waited = 0;
+			List<String> late;
+			do {
+				this.waitTicks(100);
+				waited += 100;
+				late = this.onServer(player -> this.mobs(PrisonerEntity.class).stream()
+						.filter(mob -> type == RoomType.CELL_BLOCK ? layout.cellAt(mob.blockPosition()) == null
+								: layout.rooms(type).stream().noneMatch(room -> room.bounds().inflatedBy(1).isInside(mob.blockPosition())))
+						.map(mob -> mob.getIndex() + " at " + mob.blockPosition().toShortString() + (mob.isKnockedOut() ? " knocked out" : "")
+								+ (mob.getNavigation().isDone() ? " without a path" : ""))
+						.toList());
+				if (waited == 700 || waited == 1200) {
+					this.report("INFO " + stop.period().id() + " after " + waited + " ticks, still on the way: " + late);
+				}
+			} while (!late.isEmpty() && waited < 1200);
+			this.report("INFO " + stop.period().id() + ": checked after " + waited + " ticks, missing " + late.size());
+			this.check("every prisoner follows " + stop.period().id(), late.isEmpty());
+			this.waitTicks(60);
 			this.cornerView(type == RoomType.CELL_BLOCK ? layout.cells().getLast().bounds() : layout.rooms(type).getFirst().bounds());
 			this.shot("period_" + stop.period().id());
 		}
