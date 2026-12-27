@@ -5,7 +5,18 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: package
+            run: ./gradlew build --console=plain
+          - name: game-tests
+            run: ./gradlew runGametest --console=plain
+          - name: server-world
+            run: tools/smoke_server.sh
+    name: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -20,17 +31,12 @@ jobs:
             .gradle/loom-cache
           key: gradle-${{ hashFiles('gradle.properties', 'build.gradle', 'gradle/wrapper/gradle-wrapper.properties') }}
           restore-keys: gradle-
-      - name: Compile and package
-        run: ./gradlew build --stacktrace --console=plain
-      - name: Game tests
-        run: ./gradlew runGametest --console=plain
+      - run: ${{ matrix.run }}
       - name: Show failed game tests
-        if: failure()
+        if: failure() && matrix.name == 'game-tests'
         run: grep -A3 '<failure' build/junit.xml || true
-      - name: Play on a real server world
-        run: tools/smoke_server.sh
       - uses: actions/upload-artifact@v4
-        if: success() || failure()
+        if: matrix.name == 'package'
         with:
           name: mcprison
           path: build/libs/*.jar

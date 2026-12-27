@@ -26,7 +26,6 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -517,14 +516,17 @@ public final class PrisonGame {
 
 	// ---- Breaking and restoring ----
 
-	/** Called before any block in the world changes. Property changes such as a door opening are not damage. */
+	/**
+	 * Called before any block in the world changes. Property changes such as a door opening are not damage,
+	 * except on bars and fences, which let go of a neighbour that was broken.
+	 */
 	public void beforeBlockChange(ServerLevel level, BlockPos pos, BlockState next) {
 		if (this.busy || this.state.layout == null || level != this.level() || !this.state.layout.inFootprint(pos)
 				|| this.state.originals.containsKey(pos)) {
 			return;
 		}
 		BlockState current = level.getBlockState(pos);
-		if (!current.is(next.getBlock())) {
+		if (!current.is(next.getBlock()) || current.getBlock() instanceof CrossCollisionBlock) {
 			this.state.originals.put(pos.immutable(), current);
 			this.state.setDirty();
 		}
@@ -549,27 +551,12 @@ public final class PrisonGame {
 		int changed = 0;
 		this.busy = true;
 		try {
-			// First every block exactly as it was, without neighbours reacting to a half finished wall.
+			// Exactly as they were, without neighbours reacting to a half finished wall.
 			for (Map.Entry<BlockPos, BlockState> entry : originals.entrySet()) {
 				if (!this.level().getBlockState(entry.getKey()).is(entry.getValue().getBlock())) {
 					changed++;
 				}
 				this.level().setBlock(entry.getKey(), entry.getValue(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
-			}
-			// Then bars and fences reconnect, including ones that were never broken themselves.
-			Set<BlockPos> touched = new HashSet<>();
-			for (BlockPos pos : originals.keySet()) {
-				touched.add(pos);
-				for (Direction direction : Direction.Plane.HORIZONTAL) {
-					touched.add(pos.relative(direction));
-				}
-			}
-			for (BlockPos pos : touched) {
-				BlockState current = this.level().getBlockState(pos);
-				if (current.getBlock() instanceof CrossCollisionBlock) {
-					this.level().setBlock(pos, Block.updateFromNeighbourShapes(current, this.level(), pos),
-							Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
-				}
 			}
 		} finally {
 			this.busy = false;
