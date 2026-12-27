@@ -136,7 +136,8 @@ public class PrisonGeneratorTests implements FabricGameTest {
 		walker.moveTo(from.getX() + 0.5, from.getY(), from.getZ() + 0.5);
 		walker.setOnGround(true);
 		GroundPathNavigation navigation = (GroundPathNavigation) walker.getNavigation();
-		navigation.setMaxVisitedNodesMultiplier(4);
+		// The node budget was fixed from the default follow range when the zombie was made.
+		navigation.setMaxVisitedNodesMultiplier(32);
 		Path path = navigation.createPath(to, 0);
 		helper.assertTrue(path != null && path.canReach(), "no path (" + what + ") from " + from + " to " + to);
 	}
