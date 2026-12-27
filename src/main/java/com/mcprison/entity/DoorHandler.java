@@ -37,6 +37,8 @@ final class DoorHandler {
 	}
 
 	private void openDoorsAhead() {
+		// The schedule can shut a door on a mob that is halfway through it.
+		openIfShut(mob.blockPosition());
 		Path path = mob.getNavigation().getPath();
 		if (path == null || path.isDone()) {
 			return;
@@ -44,16 +46,19 @@ final class DoorHandler {
 		int last = Math.min(path.getNextNodeIndex() + NODES_AHEAD, path.getNodeCount());
 		for (int i = path.getNextNodeIndex(); i < last; i++) {
 			BlockPos pos = path.getNode(i).asBlockPos();
-			if (mob.distanceToSqr(pos.getX() + 0.5, mob.getY(), pos.getZ() + 0.5) > OPEN_DISTANCE_SQR) {
-				continue;
+			if (mob.distanceToSqr(pos.getX() + 0.5, mob.getY(), pos.getZ() + 0.5) <= OPEN_DISTANCE_SQR) {
+				openIfShut(pos);
 			}
-			BlockState state = mob.level().getBlockState(pos);
-			if (state.getBlock() instanceof DoorBlock door && !door.isOpen(state) && mob.mayOpenDoor(pos)) {
-				setOpen(state, pos, true);
-				BlockPos lower = lowerHalf(state, pos);
-				if (!opened.contains(lower)) {
-					opened.add(lower);
-				}
+		}
+	}
+
+	private void openIfShut(BlockPos pos) {
+		BlockState state = mob.level().getBlockState(pos);
+		if (state.getBlock() instanceof DoorBlock door && !door.isOpen(state) && mob.mayOpenDoor(pos)) {
+			setOpen(state, pos, true);
+			BlockPos lower = lowerHalf(state, pos);
+			if (!opened.contains(lower)) {
+				opened.add(lower);
 			}
 		}
 	}
