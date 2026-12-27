@@ -372,7 +372,7 @@ public final class PrisonGame {
 			if (this.state.lockdownTicks == 0) {
 				this.endLockdown();
 				this.broadcast(Component.translatable("message.mcprison.lockdown_over").withStyle(ChatFormatting.GREEN));
-			} else if (this.state.lockdownTicks % 60 == 0) {
+			} else if (this.state.lockdownTicks % 40 == 0) {
 				this.playToPrisoners(ModSounds.ALARM_SIREN, 0.5F);
 			}
 		}
