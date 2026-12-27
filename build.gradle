@@ -25,6 +25,11 @@ sourceSets {
 		compileClasspath += main.compileClasspath + main.output
 		runtimeClasspath += main.runtimeClasspath + main.output
 	}
+	// Plays the mod in a real client and takes screenshots. Never part of the released jar.
+	playtest {
+		compileClasspath += main.compileClasspath + main.output + client.compileClasspath + client.output
+		runtimeClasspath += main.runtimeClasspath + main.output + client.runtimeClasspath + client.output
+	}
 }
 
 loom {
@@ -36,6 +41,13 @@ loom {
 			vmArg "-Dfabric-api.gametest"
 			vmArg "-Dfabric-api.gametest.report-file=${layout.buildDirectory.get().asFile}/junit.xml"
 			runDir = "build/gametest"
+		}
+		playtest {
+			client()
+			name = "Playtest"
+			source = sourceSets.playtest
+			runDir = "build/playtest"
+			programArgs "--username", "Prisoner", "--width", "1280", "--height", "720"
 		}
 	}
 }
