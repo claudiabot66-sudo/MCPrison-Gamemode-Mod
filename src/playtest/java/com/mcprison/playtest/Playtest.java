@@ -14,6 +14,7 @@ import com.mcprison.prison.RoomType;
 import com.mcprison.registry.ModBlocks;
 import com.mcprison.registry.ModEntities;
 import com.mcprison.registry.ModItems;
+import com.mcprison.schedule.PrisonSchedule;
 import com.mcprison.schedule.SchedulePeriod;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -85,6 +86,11 @@ public class Playtest implements ClientModInitializer {
 		this.scene("wake up", this::wakeUp);
 		this.scene("tools", this::tools);
 		this.scene("capture", this::capture);
+		if (System.getenv("PLAYTEST_MANY") != null) {
+			this.scene("many prisons", this::manyPrisons);
+			this.finish();
+			return;
+		}
 		if (Boolean.getBoolean("mcprison.playtest.quick")) {
 			this.scene("escape", this::escape);
 			this.finish();
@@ -358,12 +364,7 @@ public class Playtest implements ClientModInitializer {
 			do {
 				this.waitTicks(100);
 				waited += 100;
-				late = this.onServer(player -> this.mobs(PrisonerEntity.class).stream()
-						.filter(mob -> type == RoomType.CELL_BLOCK ? layout.cellAt(mob.blockPosition()) == null
-								: layout.rooms(type).stream().noneMatch(room -> room.bounds().inflatedBy(1).isInside(mob.blockPosition())))
-						.map(mob -> mob.getIndex() + " at " + mob.blockPosition().toShortString() + (mob.isKnockedOut() ? " knocked out" : "")
-								+ (mob.getNavigation().isDone() ? " without a path" : ""))
-						.toList());
+				late = this.late(type, layout);
 				if (waited == 700 || waited == 1200) {
 					this.report("INFO " + stop.period().id() + " after " + waited + " ticks, still on the way: " + late);
 				}
@@ -395,6 +396,55 @@ public class Playtest implements ClientModInitializer {
 			}
 		}
 		this.camera(false);
+	}
+
+	private List<String> late(RoomType type, PrisonLayout layout) {
+		return this.onServer(player -> this.mobs(PrisonerEntity.class).stream()
+				.filter(mob -> type == RoomType.CELL_BLOCK ? layout.cellAt(mob.blockPosition()) == null
+						: layout.rooms(type).stream().noneMatch(room -> room.bounds().inflatedBy(1).isInside(mob.blockPosition())))
+				.map(mob -> {
+					PrisonRoom room = layout.roomAt(mob.blockPosition());
+					return mob.getIndex() + " at " + mob.position() + " in " + (room == null ? "no room" : room.type().getSerializedName())
+							+ " on " + mob.level().getBlockState(mob.blockPosition().below()).getBlock() + (mob.isKnockedOut() ? " knocked out" : "")
+							+ (mob.getNavigation().isDone() ? " without a path" : "");
+				}).toList());
+	}
+
+	/** Runs a day at full speed in many prisons and reports every prisoner who does not get where they should. */
+	private void manyPrisons() throws Exception {
+		this.camera(true);
+		for (int prison = 0; prison < 16; prison++) {
+			PrisonLayout layout = this.layout();
+			this.report("INFO prison " + prison + " seed " + layout.seed() + " with " + layout.cells().size() + " cells");
+			long day = this.onServer(player -> player.serverLevel().getDayTime() / 24000 * 24000);
+			for (PrisonSchedule.Entry entry : PrisonSchedule.ENTRIES) {
+				this.time(day + entry.start());
+				this.sprint(1000);
+				List<String> late = this.late(entry.period().destination(), layout);
+				if (!late.isEmpty()) {
+					this.report("INFO late for " + entry.period().id() + ": " + late);
+					this.sprint(400);
+					late = this.late(entry.period().destination(), layout);
+				}
+				this.check("everyone follows " + entry.period().id() + " in prison " + prison + (late.isEmpty() ? "" : ", missing " + late), late.isEmpty());
+			}
+			this.onServer(player -> {
+				PrisonGame.get().newSentence();
+				return null;
+			});
+			this.waitTicks(20);
+			this.camera(true);
+		}
+	}
+
+	private void sprint(int count) throws InterruptedException {
+		long until = this.onServer(player -> {
+			player.getServer().tickRateManager().requestGameToSprint(count);
+			return player.level().getGameTime() + count;
+		});
+		while (this.onServer(player -> player.level().getGameTime()) < until) {
+			this.waitTicks(2);
+		}
 	}
 
 	private void items() throws Exception {
