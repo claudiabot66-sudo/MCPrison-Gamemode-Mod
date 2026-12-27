@@ -205,6 +205,8 @@ public class Playtest implements ClientModInitializer {
 			return null;
 		});
 		this.check("there is a wall to reach from the spawn", wall != null);
+		// A guard walking past would rightly take the tool away.
+		this.freezeGuards(true);
 		this.give(ItemStack.EMPTY);
 		this.lookAt(Vec3.atCenterOf(wall));
 		this.attack(true);
@@ -234,9 +236,17 @@ public class Playtest implements ClientModInitializer {
 		this.shot("wall_broken");
 		this.check("the right tool breaks the wall", this.onServer(player -> player.level().getBlockState(wall).isAir()));
 		this.brokenWall = wall;
+		this.freezeGuards(false);
 	}
 
 	private BlockPos brokenWall;
+
+	private void freezeGuards(boolean frozen) {
+		this.onServer(player -> {
+			this.mobs(GuardEntity.class).forEach(guard -> guard.setNoAi(frozen));
+			return null;
+		});
+	}
 
 	/** Lets a guard see the player with contraband and waits for the guard to do the rest. */
 	private void capture() throws Exception {
