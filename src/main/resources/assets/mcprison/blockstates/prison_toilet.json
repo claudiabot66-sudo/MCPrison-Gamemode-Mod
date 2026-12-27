@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mcprison:block/prison_toilet"
+    },
+    "facing=east": {
+      "model": "mcprison:block/prison_toilet",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mcprison:block/prison_toilet",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mcprison:block/prison_toilet",
+      "y": 270
+    }
+  }
+}

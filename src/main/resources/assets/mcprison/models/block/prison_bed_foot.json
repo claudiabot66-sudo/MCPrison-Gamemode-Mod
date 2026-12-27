@@ -1,0 +1,194 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "mcprison:block/gunmetal",
+    "blanket": "mcprison:block/blanket",
+    "gunmetal": "mcprison:block/gunmetal",
+    "mattress": "mcprison:block/mattress"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        3,
+        0
+      ],
+      "to": [
+        16,
+        5,
+        16
+      ],
+      "faces": {
+        "south": {
+          "texture": "#gunmetal",
+          "cullface": "south"
+        },
+        "east": {
+          "texture": "#gunmetal",
+          "cullface": "east"
+        },
+        "west": {
+          "texture": "#gunmetal",
+          "cullface": "west"
+        },
+        "up": {
+          "texture": "#gunmetal"
+        },
+        "down": {
+          "texture": "#gunmetal"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        14
+      ],
+      "to": [
+        2,
+        3,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#gunmetal"
+        },
+        "south": {
+          "texture": "#gunmetal",
+          "cullface": "south"
+        },
+        "east": {
+          "texture": "#gunmetal"
+        },
+        "west": {
+          "texture": "#gunmetal",
+          "cullface": "west"
+        },
+        "down": {
+          "texture": "#gunmetal",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        14,
+        0,
+        14
+      ],
+      "to": [
+        16,
+        3,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#gunmetal"
+        },
+        "south": {
+          "texture": "#gunmetal",
+          "cullface": "south"
+        },
+        "east": {
+          "texture": "#gunmetal",
+          "cullface": "east"
+        },
+        "west": {
+          "texture": "#gunmetal"
+        },
+        "down": {
+          "texture": "#gunmetal",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        5,
+        0
+      ],
+      "to": [
+        15,
+        8,
+        15
+      ],
+      "faces": {
+        "south": {
+          "texture": "#mattress"
+        },
+        "east": {
+          "texture": "#mattress"
+        },
+        "west": {
+          "texture": "#mattress"
+        },
+        "up": {
+          "texture": "#mattress"
+        }
+      }
+    },
+    {
+      "from": [
+        0.5,
+        5.25,
+        0
+      ],
+      "to": [
+        15.5,
+        8.5,
+        12
+      ],
+      "faces": {
+        "south": {
+          "texture": "#blanket"
+        },
+        "east": {
+          "texture": "#blanket"
+        },
+        "west": {
+          "texture": "#blanket"
+        },
+        "up": {
+          "texture": "#blanket"
+        },
+        "down": {
+          "texture": "#blanket"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        5,
+        15.25
+      ],
+      "to": [
+        16,
+        9,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#gunmetal"
+        },
+        "south": {
+          "texture": "#gunmetal",
+          "cullface": "south"
+        },
+        "east": {
+          "texture": "#gunmetal",
+          "cullface": "east"
+        },
+        "west": {
+          "texture": "#gunmetal",
+          "cullface": "west"
+        },
+        "up": {
+          "texture": "#gunmetal"
+        }
+      }
+    }
+  ]
+}
