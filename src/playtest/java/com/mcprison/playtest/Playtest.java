@@ -118,7 +118,12 @@ public class Playtest implements ClientModInitializer {
 	// ---- Scenes ----
 
 	private void startUp() throws Exception {
-		this.waitFor("title screen", 6000, () -> this.mc.screen instanceof TitleScreen && this.mc.getOverlay() == null);
+		this.waitFor("the first screen", 2400, () -> this.mc.screen != null && this.mc.getOverlay() == null);
+		this.report("INFO first screen: " + this.mc.screen.getTitle().getString());
+		if (this.hasButton("Continue")) {
+			this.press("Continue");
+		}
+		this.waitFor("title screen", 1200, () -> this.mc.screen instanceof TitleScreen && this.mc.getOverlay() == null);
 		this.waitTicks(40);
 		this.shot("title");
 		this.onClient(() -> {
@@ -665,7 +670,8 @@ public class Playtest implements ClientModInitializer {
 			}
 			Thread.sleep(100);
 		}
-		throw new IllegalStateException("Waited too long for " + what);
+		throw new IllegalStateException("Waited too long for " + what + ", on screen " + this.mc.screen + ", overlay " + this.mc.getOverlay()
+				+ (this.mc.screen == null ? "" : ", title " + this.mc.screen.getTitle().getString()));
 	}
 
 	private boolean playing() {
