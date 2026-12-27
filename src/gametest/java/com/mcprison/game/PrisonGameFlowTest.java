@@ -40,7 +40,6 @@ public class PrisonGameFlowTest implements FabricGameTest {
 		PrisonGame game = PrisonGame.get();
 		game.begin(new BlockPos(3000, 64, 3000));
 		PrisonLayout first = game.layout();
-		this.pristine = snapshot(level, first);
 		this.player = join(level);
 		PrisonCell cell = game.cellOf(this.player);
 		helper.assertTrue(cell.spawn().equals(this.player.blockPosition()), "player did not start in their cell");
@@ -49,6 +48,7 @@ public class PrisonGameFlowTest implements FabricGameTest {
 				.thenExecute(() -> level.setDayTime(900)).thenIdle(3)
 				.thenExecute(() -> {
 					helper.assertTrue(level.getBlockState(cell.door()).getValue(PrisonDoorBlock.OPEN), "cell door shut by day");
+					this.pristine = snapshot(level, first);
 					level.setDayTime(1000);
 				}).thenIdle(3)
 				.thenExecute(() -> level.setDayTime(2490)).thenIdle(3)
