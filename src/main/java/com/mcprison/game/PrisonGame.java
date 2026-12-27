@@ -565,8 +565,25 @@ public final class PrisonGame {
 		this.state.setDirty();
 		this.freeStuckPlayers(originals.keySet());
 		this.applyDoors();
+		this.reconnect(originals.keySet());
 		this.applyLights();
 		return changed;
+	}
+
+	/** Bars also hold on to doors, which may have been open when the bars were recorded and be shut now. */
+	private void reconnect(Set<BlockPos> restored) {
+		this.busy = true;
+		try {
+			for (BlockPos pos : restored) {
+				BlockState current = this.level().getBlockState(pos);
+				if (current.getBlock() instanceof CrossCollisionBlock) {
+					this.level().setBlock(pos, Block.updateFromNeighbourShapes(current, this.level(), pos),
+							Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+				}
+			}
+		} finally {
+			this.busy = false;
+		}
 	}
 
 	/** Another player may be standing in a hole that just closed. */
