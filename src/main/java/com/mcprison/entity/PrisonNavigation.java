@@ -16,6 +16,7 @@ public class PrisonNavigation extends GroundPathNavigation {
 		setCanOpenDoors(true);
 		setCanPassDoors(true);
 		setCanFloat(true);
+		setMaxVisitedNodesMultiplier(4.0F);
 	}
 
 	@Override

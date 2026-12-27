@@ -73,7 +73,7 @@ public class GuardEntity extends PrisonMob {
 				.add(Attributes.MOVEMENT_SPEED, 0.34)
 				.add(Attributes.KNOCKBACK_RESISTANCE, 0.5)
 				.add(Attributes.STEP_HEIGHT, 1.0)
-				.add(Attributes.FOLLOW_RANGE, 96.0);
+				.add(Attributes.FOLLOW_RANGE, PATH_RANGE);
 	}
 
 	private static ItemStack baton() {

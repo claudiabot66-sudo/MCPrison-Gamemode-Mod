@@ -24,6 +24,8 @@ import org.jetbrains.annotations.Nullable;
 /** Shared behaviour of the people living and working in the prison. */
 public abstract class PrisonMob extends PathfinderMob {
 	public static final int KNOCKOUT_TICKS = 600;
+	/** Long enough to plan one path across the whole prison. */
+	protected static final double PATH_RANGE = 192.0;
 
 	private static final EntityDataAccessor<Integer> VARIANT =
 			SynchedEntityData.defineId(PrisonMob.class, EntityDataSerializers.INT);

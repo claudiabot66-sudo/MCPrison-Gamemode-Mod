@@ -43,7 +43,7 @@ public class PrisonerEntity extends PrisonMob {
 		return PathfinderMob.createMobAttributes()
 				.add(Attributes.MAX_HEALTH, 20.0)
 				.add(Attributes.MOVEMENT_SPEED, 0.25)
-				.add(Attributes.FOLLOW_RANGE, 96.0);
+				.add(Attributes.FOLLOW_RANGE, PATH_RANGE);
 	}
 
 	@Override
