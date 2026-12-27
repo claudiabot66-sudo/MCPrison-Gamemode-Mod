@@ -1,0 +1,119 @@
+package com.mcprison.entity;
+
+import com.mcprison.entity.logic.StuckDetector;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
+
+/** Walks a mob to a block position and recovers when it gets stuck on the way. */
+final class PathMover {
+	private static final int REPATH_INTERVAL = 10;
+	private static final double UNSEEN_DISTANCE_SQR = 48.0 * 48.0;
+
+	private final PrisonMob mob;
+	private final StuckDetector stuck = new StuckDetector();
+	@Nullable
+	private BlockPos destination;
+	private int repathCooldown;
+
+	PathMover(PrisonMob mob) {
+		this.mob = mob;
+	}
+
+	/**
+	 * Keeps walking towards {@code target}. Call every tick.
+	 *
+	 * @param mayRelocate whether a mob that is hopelessly stuck, and that no player can see, may be
+	 *                    put at its destination
+	 * @return true once the mob is within {@code reach} blocks of the target
+	 */
+	boolean moveTo(BlockPos target, double speed, double reach, boolean mayRelocate) {
+		if (isAt(target, reach)) {
+			stop();
+			return true;
+		}
+		if (repathCooldown > 0) {
+			repathCooldown--;
+		}
+		if (!target.equals(destination)) {
+			if (destination == null || destination.distManhattan(target) > 3) {
+				stuck.reset();
+			}
+			destination = target.immutable();
+			if (repathCooldown <= 0 || mob.getNavigation().isDone()) {
+				repath(speed);
+			}
+		} else if (mob.getNavigation().isDone() && repathCooldown <= 0) {
+			repath(speed);
+		}
+		mob.getNavigation().setSpeedModifier(speed);
+
+		switch (stuck.tick(mob.getX(), mob.getY(), mob.getZ())) {
+			case NONE -> {
+			}
+			case REPATH -> repath(speed);
+			case NUDGE -> {
+				nudge();
+				repath(speed);
+			}
+			case RELOCATE -> {
+				if (mayRelocate && !isWatched(target)) {
+					relocate(target);
+				} else {
+					repath(speed);
+				}
+			}
+		}
+		return false;
+	}
+
+	void stop() {
+		destination = null;
+		repathCooldown = 0;
+		stuck.reset();
+		mob.getNavigation().stop();
+	}
+
+	private boolean isAt(BlockPos target, double reach) {
+		double dx = mob.getX() - (target.getX() + 0.5);
+		double dz = mob.getZ() - (target.getZ() + 0.5);
+		return dx * dx + dz * dz <= reach * reach && Math.abs(mob.getY() - target.getY()) < 1.5;
+	}
+
+	private void repath(double speed) {
+		if (destination == null) {
+			return;
+		}
+		repathCooldown = REPATH_INTERVAL;
+		mob.getNavigation().moveTo(mob.getNavigation().createPath(destination, 0), speed);
+	}
+
+	/** Steps back to the middle of the block, which frees mobs caught on a door frame or corner. */
+	private void nudge() {
+		Vec3 centre = Vec3.atBottomCenterOf(mob.blockPosition());
+		Vec3 push = new Vec3(centre.x - mob.getX(), 0.0, centre.z - mob.getZ()).scale(0.4);
+		mob.setDeltaMovement(mob.getDeltaMovement().add(push));
+		mob.hasImpulse = true;
+	}
+
+	private void relocate(BlockPos target) {
+		mob.moveTo(target.getX() + 0.5, target.getY(), target.getZ() + 0.5, mob.getYRot(), 0.0F);
+		stop();
+	}
+
+	private boolean isWatched(BlockPos target) {
+		Vec3 arrival = Vec3.atCenterOf(target);
+		for (ServerPlayer player : ((ServerLevel) mob.level()).players()) {
+			if (player.isSpectator()) {
+				continue;
+			}
+			boolean near = player.distanceToSqr(mob) < UNSEEN_DISTANCE_SQR && mob.canSee(player);
+			if (near || player.distanceToSqr(arrival) < 16.0 * 16.0) {
+				return true;
+			}
+		}
+		return false;
+	}
+}
