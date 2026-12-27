@@ -121,7 +121,8 @@ final class PathMover {
 	private void debugStuck(BlockPos target) {
 		net.minecraft.world.level.pathfinder.Path p = mob.getNavigation().createPath(target, 0);
 		StringBuilder b = new StringBuilder("[stuck] " + mob.getType().toShortString() + mob.getIndex() + " pos=" + mob.position()
-				+ " ground=" + mob.onGround() + " free=" + mob.level().noCollision(mob) + " target=" + target.toShortString());
+				+ " ground=" + mob.onGround() + " free=" + mob.level().noCollision(mob) + " target=" + target.toShortString()
+				+ " on=" + mob.level().getBlockState(mob.blockPosition().below()) + " in=" + mob.level().getBlockState(mob.blockPosition()) + mob.tickCount);
 		if (p == null) {
 			b.append(" path=null");
 		} else {

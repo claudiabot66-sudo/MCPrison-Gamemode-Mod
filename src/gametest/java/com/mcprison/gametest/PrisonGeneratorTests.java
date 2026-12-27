@@ -67,37 +67,50 @@ public class PrisonGeneratorTests implements FabricGameTest {
 	@GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 1200)
 	public void mobsFindTheirWay(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
-		for (int i = 0; i < 3; i++) {
-			PrisonLayout layout = build(level, i + 1, 100 + i);
-			layout.cells().forEach(cell -> PrisonDoorBlock.setDoorOpen(level, cell.door(), true));
-			BlockPos corridor = layout.rooms(RoomType.CORRIDOR).getFirst().spots().getFirst();
-			for (PrisonCell cell : layout.cells()) {
-				assertPath(helper, level, cell.spawn(), corridor, "cell " + cell.id());
-				assertPath(helper, level, corridor, cell.spawn(), "back to cell " + cell.id());
-			}
-			Set<RoomType> shared = Set.of(RoomType.YARD, RoomType.CAFETERIA, RoomType.WORKSHOP, RoomType.SHOWERS,
-					RoomType.LIBRARY, RoomType.INFIRMARY, RoomType.KITCHEN, RoomType.STORAGE, RoomType.CELL_BLOCK);
-			for (PrisonRoom room : layout.rooms()) {
-				if (shared.contains(room.type())) {
-					room.spots().forEach(spot -> assertPath(helper, level, corridor, spot, room.type().toString()));
-				}
-			}
-			layout.securityDoors().forEach(door -> PrisonDoorBlock.setDoorOpen(level, door, true));
-			for (List<BlockPos> patrol : layout.patrols()) {
-				BlockPos from = patrol.getLast();
-				for (BlockPos point : patrol) {
-					assertPath(helper, level, from, point, "patrol");
-					from = point;
-				}
-			}
-			assertPath(helper, level, corridor, layout.rooms(RoomType.GATE).getFirst().spots().getFirst(), "gate");
-			assertPath(helper, level, corridor, layout.rooms(RoomType.GUARD_ROOM).getFirst().spots().getFirst(), "guard room");
-			for (PrisonRoom grounds : layout.rooms(RoomType.PERIMETER)) {
-				BlockPos post = grounds.spots().get(grounds.spots().size() / 2);
-				assertPath(helper, level, corridor, post, "grounds");
+		List<PrisonLayout> layouts = List.of(build(level, 1, 100), build(level, 2, 101), build(level, 3, 102));
+		layouts.forEach(layout -> keepLoaded(level, layout, true));
+		helper.startSequence().thenIdle(5).thenExecute(() -> {
+			layouts.forEach(layout -> checkPaths(helper, level, layout));
+			layouts.forEach(layout -> keepLoaded(level, layout, false));
+		}).thenSucceed();
+	}
+
+	private static void keepLoaded(ServerLevel level, PrisonLayout layout, boolean loaded) {
+		for (int x = layout.bounds().minX() >> 4; x <= layout.bounds().maxX() >> 4; x++) {
+			for (int z = layout.bounds().minZ() >> 4; z <= layout.bounds().maxZ() >> 4; z++) {
+				level.setChunkForced(x, z, loaded);
 			}
 		}
-		helper.succeed();
+	}
+
+	private static void checkPaths(GameTestHelper helper, ServerLevel level, PrisonLayout layout) {
+		layout.cells().forEach(cell -> PrisonDoorBlock.setDoorOpen(level, cell.door(), true));
+		BlockPos corridor = layout.rooms(RoomType.CORRIDOR).getFirst().spots().getFirst();
+		for (PrisonCell cell : layout.cells()) {
+			assertPath(helper, level, cell.spawn(), corridor, "cell " + cell.id());
+			assertPath(helper, level, corridor, cell.spawn(), "back to cell " + cell.id());
+		}
+		Set<RoomType> shared = Set.of(RoomType.YARD, RoomType.CAFETERIA, RoomType.WORKSHOP, RoomType.SHOWERS,
+				RoomType.LIBRARY, RoomType.INFIRMARY, RoomType.KITCHEN, RoomType.STORAGE, RoomType.CELL_BLOCK);
+		for (PrisonRoom room : layout.rooms()) {
+			if (shared.contains(room.type())) {
+				room.spots().forEach(spot -> assertPath(helper, level, corridor, spot, room.type().toString()));
+			}
+		}
+		layout.securityDoors().forEach(door -> PrisonDoorBlock.setDoorOpen(level, door, true));
+		for (List<BlockPos> patrol : layout.patrols()) {
+			BlockPos from = patrol.getLast();
+			for (BlockPos point : patrol) {
+				assertPath(helper, level, from, point, "patrol");
+				from = point;
+			}
+		}
+		assertPath(helper, level, corridor, layout.rooms(RoomType.GATE).getFirst().spots().getFirst(), "gate");
+		assertPath(helper, level, corridor, layout.rooms(RoomType.GUARD_ROOM).getFirst().spots().getFirst(), "guard room");
+		for (PrisonRoom grounds : layout.rooms(RoomType.PERIMETER)) {
+			BlockPos post = grounds.spots().get(grounds.spots().size() / 2);
+			assertPath(helper, level, corridor, post, "grounds");
+		}
 	}
 
 	/** A walker must not be led through a vent that it cannot fit through. */
@@ -139,6 +152,7 @@ public class PrisonGeneratorTests implements FabricGameTest {
 		// The node budget was fixed from the default follow range when the zombie was made.
 		navigation.setMaxVisitedNodesMultiplier(32);
 		Path path = navigation.createPath(to, 0);
-		helper.assertTrue(path != null && path.canReach(), "no path (" + what + ") from " + from + " to " + to);
+		helper.assertTrue(path != null && path.canReach(), "no path (" + what + ") from " + from + " to " + to
+				+ ", got as far as " + (path == null ? "nothing" : path.getEndNode() + " in " + path.getNodeCount() + " steps"));
 	}
 }
