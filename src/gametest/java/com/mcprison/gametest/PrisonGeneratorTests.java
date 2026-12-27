@@ -92,7 +92,10 @@ public class PrisonGeneratorTests implements FabricGameTest {
 			}
 			assertPath(helper, level, corridor, layout.rooms(RoomType.GATE).getFirst().spots().getFirst(), "gate");
 			assertPath(helper, level, corridor, layout.rooms(RoomType.GUARD_ROOM).getFirst().spots().getFirst(), "guard room");
-			assertPath(helper, level, corridor, layout.rooms(RoomType.PERIMETER).getFirst().spots().getFirst(), "grounds");
+			for (PrisonRoom grounds : layout.rooms(RoomType.PERIMETER)) {
+				BlockPos post = grounds.spots().get(grounds.spots().size() / 2);
+				assertPath(helper, level, corridor, post, "grounds");
+			}
 		}
 		helper.succeed();
 	}

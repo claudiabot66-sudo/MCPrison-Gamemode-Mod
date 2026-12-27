@@ -287,6 +287,9 @@ public final class PrisonPlanner {
 		boolean east = reception.vSide() == Side.EAST;
 		plan.furnish(corridor.at(east ? 0 : corridor.width() - 1, CEILING - 1, middle),
 				Blocks.facing("mcprison:alarm", reception.vSide()));
+		// A staff door at the far end saves guards the long way round to the grounds.
+		plan.door(corridor.at(east ? -1 : corridor.width(), FEET, middle), Door.Type.SECURITY,
+				reception.vSide().opposite(), false);
 		plan.door(reception.at(reception.middle(), FEET, -1), Door.Type.SECURITY, reception.vSide(), false);
 		plan.door(reception.at(reception.middle(), FEET, reception.depth()), Door.Type.SECURITY, reception.vSide(), false);
 	}
