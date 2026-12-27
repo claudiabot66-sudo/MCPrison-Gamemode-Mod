@@ -1,0 +1,313 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "mcprison:block/steel",
+    "alarm_light": "mcprison:block/alarm_light",
+    "basin_water": "mcprison:block/basin_water",
+    "gunmetal": "mcprison:block/gunmetal",
+    "steel": "mcprison:block/steel"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        6,
+        14.5
+      ],
+      "to": [
+        14,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#steel"
+        },
+        "south": {
+          "texture": "#steel",
+          "cullface": "south"
+        },
+        "east": {
+          "texture": "#steel"
+        },
+        "west": {
+          "texture": "#steel"
+        },
+        "up": {
+          "texture": "#steel",
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#steel"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        7,
+        5
+      ],
+      "to": [
+        14,
+        8.5,
+        14.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#steel"
+        },
+        "east": {
+          "texture": "#steel"
+        },
+        "west": {
+          "texture": "#steel"
+        },
+        "up": {
+          "texture": "#steel"
+        },
+        "down": {
+          "texture": "#steel"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        8.5,
+        5
+      ],
+      "to": [
+        14,
+        12,
+        6.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#steel"
+        },
+        "south": {
+          "texture": "#steel"
+        },
+        "east": {
+          "texture": "#steel"
+        },
+        "west": {
+          "texture": "#steel"
+        },
+        "up": {
+          "texture": "#steel"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        8.5,
+        6.5
+      ],
+      "to": [
+        3.5,
+        12,
+        14.5
+      ],
+      "faces": {
+        "east": {
+          "texture": "#steel"
+        },
+        "west": {
+          "texture": "#steel"
+        },
+        "up": {
+          "texture": "#steel"
+        }
+      }
+    },
+    {
+      "from": [
+        12.5,
+        8.5,
+        6.5
+      ],
+      "to": [
+        14,
+        12,
+        14.5
+      ],
+      "faces": {
+        "east": {
+          "texture": "#steel"
+        },
+        "west": {
+          "texture": "#steel"
+        },
+        "up": {
+          "texture": "#steel"
+        }
+      }
+    },
+    {
+      "from": [
+        3.5,
+        9.5,
+        6.5
+      ],
+      "to": [
+        12.5,
+        9.5,
+        14.5
+      ],
+      "faces": {
+        "up": {
+          "texture": "#basin_water"
+        }
+      }
+    },
+    {
+      "from": [
+        7.25,
+        13,
+        9
+      ],
+      "to": [
+        8.75,
+        14,
+        14.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#gunmetal"
+        },
+        "east": {
+          "texture": "#gunmetal"
+        },
+        "west": {
+          "texture": "#gunmetal"
+        },
+        "up": {
+          "texture": "#gunmetal"
+        },
+        "down": {
+          "texture": "#gunmetal"
+        }
+      }
+    },
+    {
+      "from": [
+        7.25,
+        12,
+        9
+      ],
+      "to": [
+        8.75,
+        13,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#gunmetal"
+        },
+        "south": {
+          "texture": "#gunmetal"
+        },
+        "east": {
+          "texture": "#gunmetal"
+        },
+        "west": {
+          "texture": "#gunmetal"
+        },
+        "down": {
+          "texture": "#gunmetal"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        13,
+        13
+      ],
+      "to": [
+        5.5,
+        14.5,
+        14.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#alarm_light"
+        },
+        "east": {
+          "texture": "#alarm_light"
+        },
+        "west": {
+          "texture": "#alarm_light"
+        },
+        "up": {
+          "texture": "#alarm_light"
+        },
+        "down": {
+          "texture": "#alarm_light"
+        }
+      }
+    },
+    {
+      "from": [
+        10.5,
+        13,
+        13
+      ],
+      "to": [
+        12,
+        14.5,
+        14.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#basin_water"
+        },
+        "east": {
+          "texture": "#basin_water"
+        },
+        "west": {
+          "texture": "#basin_water"
+        },
+        "up": {
+          "texture": "#basin_water"
+        },
+        "down": {
+          "texture": "#basin_water"
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        0,
+        10
+      ],
+      "to": [
+        9,
+        7,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#gunmetal"
+        },
+        "south": {
+          "texture": "#gunmetal"
+        },
+        "east": {
+          "texture": "#gunmetal"
+        },
+        "west": {
+          "texture": "#gunmetal"
+        },
+        "down": {
+          "texture": "#gunmetal",
+          "cullface": "down"
+        }
+      }
+    }
+  ]
+}

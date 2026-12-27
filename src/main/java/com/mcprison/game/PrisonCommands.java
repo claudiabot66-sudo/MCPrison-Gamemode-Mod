@@ -3,6 +3,7 @@ package com.mcprison.game;
 import com.mcprison.schedule.PrisonSchedule;
 import com.mcprison.schedule.SchedulePeriod;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import java.util.Arrays;
 import java.util.function.Consumer;
@@ -12,28 +13,37 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.Component;
 
-/** /prison, for operators and testing. */
+/** /prison: everyone can see the status and, once out, ask for a new prison. The rest is for operators. */
 public final class PrisonCommands {
 	private PrisonCommands() {
 	}
 
 	public static void init() {
 		CommandRegistrationCallback.EVENT.register((dispatcher, access, environment) -> dispatcher.register(Commands.literal("prison")
-				.requires(source -> source.hasPermission(2))
 				.then(Commands.literal("status").executes(context -> run(context, game -> context.getSource().sendSuccess(() ->
 						Component.translatable("commands.mcprison.status", game.day(), PrisonSchedule.clock(game.level().getDayTime()),
 								game.period().displayName(), String.valueOf(game.isLockdown())), false))))
-				.then(Commands.literal("new").executes(context -> run(context, PrisonGame::newSentence)))
-				.then(Commands.literal("restore").executes(context -> run(context, PrisonGame::restoreBlocks)))
-				.then(Commands.literal("lockdown").executes(context -> run(context, PrisonGame::forceLockdown)))
-				.then(Commands.literal("capture").executes(context -> {
+				.then(Commands.literal("new").executes(context -> run(context, game -> {
+					if (context.getSource().hasPermission(2)) {
+						game.newSentence();
+					} else if (context.getSource().getPlayer() != null) {
+						game.requestNewSentence(context.getSource().getPlayer());
+					}
+				})))
+				.then(operator("restore").executes(context -> run(context, PrisonGame::restoreBlocks)))
+				.then(operator("lockdown").executes(context -> run(context, PrisonGame::forceLockdown)))
+				.then(operator("capture").executes(context -> {
 					var player = context.getSource().getPlayerOrException();
 					return run(context, game -> game.capture(player, null));
 				}))
-				.then(Commands.literal("period").then(Commands.argument("name", StringArgumentType.word())
+				.then(operator("period").then(Commands.argument("name", StringArgumentType.word())
 						.suggests((context, builder) -> SharedSuggestionProvider.suggest(
 								Arrays.stream(SchedulePeriod.values()).map(SchedulePeriod::id), builder))
 						.executes(context -> run(context, game -> skipTo(game, StringArgumentType.getString(context, "name"))))))));
+	}
+
+	private static LiteralArgumentBuilder<CommandSourceStack> operator(String name) {
+		return Commands.literal(name).requires(source -> source.hasPermission(2));
 	}
 
 	private static int run(CommandContext<CommandSourceStack> context, Consumer<PrisonGame> action) {

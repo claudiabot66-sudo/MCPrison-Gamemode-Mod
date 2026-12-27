@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "mcprison:block/prison_wall",
+        "weight": 6
+      },
+      {
+        "model": "mcprison:block/prison_wall_chipped",
+        "weight": 2
+      },
+      {
+        "model": "mcprison:block/prison_wall_stained",
+        "weight": 1
+      }
+    ]
+  }
+}

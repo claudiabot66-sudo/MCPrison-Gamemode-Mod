@@ -4,7 +4,7 @@
 	"version": "1.0.0",
 	"environment": "*",
 	"entrypoints": {
-		"fabric-gametest": ["com.mcprison.gametest.PrisonGameTests", "com.mcprison.gametest.PrisonGeneratorTests"]
+		"fabric-gametest": ["com.mcprison.gametest.PrisonGameTests", "com.mcprison.game.PrisonGameFlowTest", "com.mcprison.gametest.PrisonGeneratorTests"]
 	},
 	"depends": { "mcprison": "*" }
 }
