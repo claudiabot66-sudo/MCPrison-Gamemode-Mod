@@ -99,7 +99,6 @@ final class PathMover {
 	}
 
 	private void relocate(BlockPos target) {
-		debugStuck(target);
 		mob.moveTo(target.getX() + 0.5, target.getY(), target.getZ() + 0.5, mob.getYRot(), 0.0F);
 		stop();
 	}
@@ -116,21 +115,5 @@ final class PathMover {
 			}
 		}
 		return false;
-	}
-
-	private void debugStuck(BlockPos target) {
-		net.minecraft.world.level.pathfinder.Path p = mob.getNavigation().createPath(target, 0);
-		StringBuilder b = new StringBuilder("[stuck] " + mob.getType().toShortString() + mob.getIndex() + " pos=" + mob.position()
-				+ " ground=" + mob.onGround() + " free=" + mob.level().noCollision(mob) + " target=" + target.toShortString()
-				+ " on=" + mob.level().getBlockState(mob.blockPosition().below()) + " in=" + mob.level().getBlockState(mob.blockPosition()) + mob.tickCount);
-		if (p == null) {
-			b.append(" path=null");
-		} else {
-			b.append(" reach=" + p.canReach() + " nodes=" + p.getNodeCount() + " end=" + (p.getEndNode() == null ? null : p.getEndNode().asBlockPos().toShortString()) + " next=");
-			for (int i = Math.max(0, p.getNextNodeIndex() - 1); i < Math.min(p.getNextNodeIndex() + 4, p.getNodeCount()); i++) {
-				b.append(p.getNode(i).asBlockPos().toShortString()).append(p.getNode(i).type).append(" | ");
-			}
-		}
-		System.out.println(b);
 	}
 }

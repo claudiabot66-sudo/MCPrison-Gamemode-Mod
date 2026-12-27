@@ -72,7 +72,6 @@ public class GuardEntity extends PrisonMob {
 				.add(Attributes.MAX_HEALTH, 40.0)
 				.add(Attributes.MOVEMENT_SPEED, 0.34)
 				.add(Attributes.KNOCKBACK_RESISTANCE, 0.5)
-				.add(Attributes.STEP_HEIGHT, 1.0)
 				.add(Attributes.FOLLOW_RANGE, PATH_RANGE);
 	}
 
