@@ -1,0 +1,10 @@
+{
+	"schemaVersion": 1,
+	"id": "mcprison-gametest",
+	"version": "1.0.0",
+	"environment": "*",
+	"entrypoints": {
+		"fabric-gametest": ["com.mcprison.gametest.PrisonGameTests"]
+	},
+	"depends": { "mcprison": "*" }
+}

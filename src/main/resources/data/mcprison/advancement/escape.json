@@ -1,0 +1,20 @@
+{
+  "display": {
+    "icon": {
+      "id": "mcprison:makeshift_pickaxe"
+    },
+    "title": {
+      "translate": "advancement.mcprison.escape"
+    },
+    "description": {
+      "translate": "advancement.mcprison.escape.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "granted": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "mcprison:root"
+}

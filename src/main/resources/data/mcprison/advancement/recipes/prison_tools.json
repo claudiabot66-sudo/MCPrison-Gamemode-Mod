@@ -1,0 +1,17 @@
+{
+  "criteria": {
+    "tick": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "mcprison:screwdriver",
+      "mcprison:file",
+      "mcprison:wire_cutters",
+      "mcprison:makeshift_pickaxe",
+      "mcprison:contraband_pouch",
+      "mcprison:spoon"
+    ]
+  }
+}

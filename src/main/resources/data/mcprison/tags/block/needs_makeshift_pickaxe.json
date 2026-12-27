@@ -1,0 +1,9 @@
+{
+  "values": [
+    "mcprison:prison_wall",
+    "mcprison:prison_floor",
+    "mcprison:reinforced_concrete",
+    "#minecraft:mineable/pickaxe",
+    "#minecraft:mineable/axe"
+  ]
+}

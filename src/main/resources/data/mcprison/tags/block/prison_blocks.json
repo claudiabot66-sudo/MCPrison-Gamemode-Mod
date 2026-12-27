@@ -1,0 +1,21 @@
+{
+  "values": [
+    "mcprison:prison_wall",
+    "mcprison:cracked_prison_wall",
+    "mcprison:prison_floor",
+    "mcprison:reinforced_concrete",
+    "mcprison:cell_bars",
+    "mcprison:cell_door",
+    "mcprison:security_door",
+    "mcprison:vent_cover",
+    "mcprison:prison_bed",
+    "mcprison:prison_toilet",
+    "mcprison:prison_sink",
+    "mcprison:cafeteria_table",
+    "mcprison:prison_locker",
+    "mcprison:chain_link_fence",
+    "mcprison:razor_wire",
+    "mcprison:searchlight",
+    "mcprison:alarm"
+  ]
+}

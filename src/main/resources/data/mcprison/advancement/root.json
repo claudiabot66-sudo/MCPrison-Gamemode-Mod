@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "id": "mcprison:cell_bars"
+    },
+    "title": {
+      "translate": "advancement.mcprison.root"
+    },
+    "description": {
+      "translate": "advancement.mcprison.root.description"
+    },
+    "frame": "task",
+    "background": "minecraft:textures/block/deepslate_tiles.png",
+    "show_toast": false,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "granted": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "display": {
+    "icon": {
+      "id": "mcprison:screwdriver"
+    },
+    "title": {
+      "translate": "advancement.mcprison.tool"
+    },
+    "description": {
+      "translate": "advancement.mcprison.tool.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "has_tool": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "mcprison:screwdriver",
+              "mcprison:file",
+              "mcprison:wire_cutters",
+              "mcprison:makeshift_pickaxe"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "mcprison:root"
+}

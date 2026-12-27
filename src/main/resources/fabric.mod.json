@@ -1,0 +1,22 @@
+{
+	"schemaVersion": 1,
+	"id": "mcprison",
+	"version": "${version}",
+	"name": "MC Prison",
+	"description": "A prison escape gamemode. Follow the schedule, gather contraband and break out.",
+	"authors": ["Jam"],
+	"license": "All-Rights-Reserved",
+	"icon": "assets/mcprison/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": ["com.mcprison.MCPrison"],
+		"client": ["com.mcprison.client.MCPrisonClient"]
+	},
+	"mixins": ["mcprison.mixins.json"],
+	"depends": {
+		"fabricloader": ">=0.16.5",
+		"minecraft": "~1.21.1",
+		"java": ">=21",
+		"fabric-api": "*"
+	}
+}
