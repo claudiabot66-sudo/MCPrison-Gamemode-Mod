@@ -90,9 +90,9 @@ final class CellBlockBuilder {
 			for (int v = 0; v < frame.depth(); v += CELL_WIDTH + 1) {
 				Pos left = frame.at(hallStart - 2, feet, v);
 				Pos right = frame.at(hallEnd + 2, feet, v);
-				buildCell(cells, block, feet, chase && tier == 0,
+				buildCell(cells, feet, chase && tier == 0,
 						new Frame(left.x(), left.z(), frame.vSide(), frame.uSide().opposite(), CELL_WIDTH, CELL_DEPTH));
-				buildCell(cells, block, feet, false,
+				buildCell(cells, feet, false,
 						new Frame(right.x(), right.z(), frame.vSide(), frame.uSide(), CELL_WIDTH, CELL_DEPTH));
 			}
 		}
@@ -133,6 +133,7 @@ final class CellBlockBuilder {
 		plan.carve(frame.box(0, FEET, 0, 0, CEILING - 1, last));
 		plan.grid.fill(frame.box(0, CEILING - 1, 0, 0, CEILING - 1, last),
 				"minecraft:chain[axis=" + frame.vSide().axis() + "]");
+		plan.addRoom(RoomKind.VENT, frame.box(0, FEET, 0, 0, CEILING - 1, last), List.of(frame.at(0, FEET, 1)));
 		for (int v = 2; v <= last; v += 7) {
 			plan.grid.set(frame.at(0, CEILING - 1, v), Blocks.LANTERN);
 		}
@@ -149,11 +150,11 @@ final class CellBlockBuilder {
 		plan.furnish(frame.at(middle, CEILING - 1, 0), Blocks.facing("mcprison:alarm", frame.vSide()));
 	}
 
-	private void buildCell(List<Cell> cells, int block, int feet, boolean vented, Frame cell) {
+	private void buildCell(List<Cell> cells, int feet, boolean vented, Frame cell) {
 		plan.carve(cell.interior(feet, feet + 3));
 		plan.grid.fill(cell.box(0, feet, -1, CELL_WIDTH - 1, feet + 3, -1), Blocks.BARS);
 		Pos door = cell.at(1, feet, -1);
-		plan.door(door, Door.Type.CELL, cell.vSide(), cells.size(), false);
+		plan.door(door, Door.Type.CELL, cell.vSide(), false);
 
 		int back = CELL_DEPTH - 1;
 		int bedSide = plan.chance(50) ? 0 : CELL_WIDTH - 1;
@@ -170,7 +171,7 @@ final class CellBlockBuilder {
 		}
 		Pos spawn = cell.at(1, feet, 1);
 		int room = plan.addRoom(RoomKind.CELL, cell.interior(feet, feet + 3), List.of(spawn));
-		cells.add(new Cell(room, block, spawn, cell.at(bedSide, feet, back - 1), door, vented));
+		cells.add(new Cell(room, spawn, cell.at(bedSide, feet, back), door, cell.toDoor(), vented));
 	}
 
 	/** Barred slits in outer cell walls. One block high, so nobody fits through. */

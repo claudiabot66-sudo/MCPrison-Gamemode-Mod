@@ -2,7 +2,6 @@ package com.mcprison.worldgen.plan;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayDeque;
@@ -33,7 +32,7 @@ class PrisonPlannerTest {
 	}
 
 	private static PlanWalker.Reach reachedFromCell(PrisonPlan plan) {
-		return PlanWalker.prisonerMob(plan, plan.cells().get(plan.playerCell()).spawn());
+		return PlanWalker.prisonerMob(plan, plan.cells().get(0).spawn());
 	}
 
 	private static boolean escapes(PrisonPlan plan, PlanWalker.Reach reached) {
@@ -76,13 +75,15 @@ class PrisonPlannerTest {
 	void everyPrisonHasTheRoomsTheScheduleNeeds() {
 		everySeed(plan -> {
 			for (RoomKind kind : List.of(RoomKind.CORRIDOR, RoomKind.CELL_BLOCK, RoomKind.CELL, RoomKind.CAFETERIA,
-					RoomKind.KITCHEN, RoomKind.YARD, RoomKind.SHOWERS, RoomKind.WORKSHOP, RoomKind.ROLL_CALL,
+					RoomKind.KITCHEN, RoomKind.YARD, RoomKind.SHOWERS, RoomKind.WORKSHOP, RoomKind.VENT,
 					RoomKind.GUARD_ROOM, RoomKind.RECEPTION, RoomKind.TOWER)) {
 				assertFalse(plan.rooms(kind).isEmpty(), "no " + kind);
 			}
 			assertTrue(plan.cells().size() >= 16, "only " + plan.cells().size() + " cells");
-			assertTrue(plan.rooms(RoomKind.ROLL_CALL).get(0).spots().size() >= plan.cells().size(),
-					"roll call is too small for everyone");
+			for (RoomKind kind : List.of(RoomKind.YARD, RoomKind.CAFETERIA, RoomKind.WORKSHOP, RoomKind.SHOWERS)) {
+				long places = plan.rooms(kind).get(0).spots().stream().distinct().count();
+				assertTrue(places >= plan.cells().size(), kind + " has room for " + places + " of " + plan.cells().size());
+			}
 		});
 	}
 
@@ -117,7 +118,7 @@ class PrisonPlannerTest {
 	@Test
 	void prisonersCanWalkBackToTheirCellFromEverySpot() {
 		everySeed(plan -> {
-			Pos home = plan.cells().get(plan.playerCell()).spawn();
+			Pos home = plan.cells().get(0).spawn();
 			for (PrisonPlan.Room room : plan.rooms()) {
 				if (!room.kind().staffOnly) {
 					assertTrue(PlanWalker.prisonerMob(plan, room.spots().get(0)).contains(home),
@@ -137,7 +138,7 @@ class PrisonPlannerTest {
 				patrol.points().forEach(p -> assertTrue(reached.contains(p), patrol.name() + " cut off: " + p));
 			}
 			for (PrisonPlan.Room room : plan.rooms()) {
-				if (room.kind() != RoomKind.TOWER) {
+				if (room.kind() != RoomKind.TOWER && room.kind() != RoomKind.VENT) {
 					room.spots().forEach(p -> assertTrue(reached.contains(p), room.kind() + " cut off: " + p));
 				}
 			}
@@ -162,7 +163,7 @@ class PrisonPlannerTest {
 	@Test
 	void lockedCellHoldsAPlayerWithoutTools() {
 		everySeed(plan -> {
-			Box cell = plan.rooms().get(plan.cells().get(plan.playerCell()).room()).interior();
+			Box cell = plan.rooms().get(plan.cells().get(0).room()).interior();
 			PlanWalker.player(plan, false, NO_TOOLS).stream()
 					.forEach(p -> assertTrue(cell.containsColumn(p.x(), p.z()), "leaks at " + p));
 		});
@@ -189,23 +190,85 @@ class PrisonPlannerTest {
 	}
 
 	@Test
-	void everyToolCanBeCollectedStartingWithNothing() {
+	void hiddenToolsCanBeReachedOnceTheVentsAreOpen() {
 		everySeed(plan -> {
-			Set<Tool> held = EnumSet.noneOf(Tool.class);
-			boolean progress = true;
-			while (progress) {
-				PlanWalker.Reach reached = PlanWalker.player(plan, true, held);
-				progress = false;
-				for (PrisonPlan.ToolSpot spot : plan.toolSpots()) {
-					if (canOpen(reached, spot.container())) {
-						progress |= held.add(spot.tool());
+			PlanWalker.Reach reached = PlanWalker.player(plan, true, EnumSet.of(Tool.SCREWDRIVER));
+			assertEquals(3, plan.toolSpots().size());
+			plan.toolSpots().forEach(s -> assertTrue(canOpen(reached, s.container()), "out of reach: " + s));
+			assertEquals(3, plan.toolSpots().stream().map(PrisonPlan.ToolSpot::container).distinct().count());
+		});
+	}
+
+	@Test
+	void thereAreEnoughLockersToSearch() {
+		everySeed(plan -> {
+			PlanWalker.Reach reached = PlanWalker.player(plan, true, NO_TOOLS);
+			List<Pos> lockers = new ArrayList<>();
+			forEachBlock(plan.blocks(), (p, state) -> {
+				if (state.startsWith("mcprison:prison_locker") && state.contains("half=lower")) {
+					lockers.add(p);
+					assertEquals(state.replace("lower", "upper"), plan.blocks().get(p.up(1)));
+				}
+			});
+			assertTrue(lockers.size() >= 10 && lockers.size() <= 16, lockers.size() + " lockers");
+			assertTrue(lockers.stream().filter(p -> canOpen(reached, p)).count() >= 7, "too few public lockers");
+		});
+	}
+
+	@Test
+	void theOuterWallCannotBeDugUnderWithASpoon() {
+		everySeed(plan -> {
+			Box w = plan.walls();
+			for (int y = 0; y <= plan.surfaceY(); y++) {
+				for (int x = w.x0(); x <= w.x1(); x++) {
+					assertHard(plan, x, y, w.z0());
+					assertHard(plan, x, y, w.z1());
+				}
+				for (int z = w.z0(); z <= w.z1(); z++) {
+					assertHard(plan, w.x0(), y, z);
+					assertHard(plan, w.x1(), y, z);
+				}
+			}
+		});
+	}
+
+	private static void assertHard(PrisonPlan plan, int x, int y, int z) {
+		String id = PlanWalker.id(plan.blocks().get(x, y, z));
+		assertFalse(id.equals("dirt") || id.equals("grass_block") || id.equals("air"), "soft wall foot: " + id);
+	}
+
+	@Test
+	void theLandOutsideTheWallIsOpenAndLevel() {
+		everySeed(plan -> {
+			BlockGrid g = plan.blocks();
+			Box w = plan.walls();
+			assertTrue(w.x0() >= 25 && w.z0() >= 25 && g.width - 1 - w.x1() >= 25 && g.depth - 1 - w.z1() >= 25);
+			for (int x = 0; x < g.width; x++) {
+				for (int z = 0; z < g.depth; z++) {
+					for (int y = plan.surfaceY() + 1; plan.hasEscaped(x, z) && y < g.height; y++) {
+						assertEquals(Blocks.AIR, g.get(x, y, z));
 					}
 				}
 			}
-			assertEquals(EnumSet.allOf(Tool.class), held);
-			assertEquals(plan.toolSpots().size(),
-					plan.toolSpots().stream().map(PrisonPlan.ToolSpot::container).distinct().count());
 		});
+	}
+
+	@Test
+	void openGroundIsMarkedAndDoorwaysAreNot() {
+		everySeed(plan -> {
+			PlanWalker.Reach outdoors = PlanWalker.guardMob(plan, plan.rooms(RoomKind.GROUNDS).get(0).spots().get(0));
+			PlanWalker.Reach indoors = reachedFromCell(plan);
+			List<PrisonPlan.Room> grounds = plan.rooms(RoomKind.GROUNDS);
+			indoors.stream().forEach(p -> assertTrue(grounds.stream().noneMatch(r -> r.interior().contains(p)),
+					"public place marked as outdoors: " + p));
+			outdoors.stream().filter(p -> !plan.hasEscaped(p.x(), p.z()) && isGround(plan, p.up(-1)))
+					.forEach(p -> assertTrue(grounds.stream().anyMatch(r -> r.interior().contains(p)),
+							"unmarked ground at " + p));
+		});
+	}
+
+	private static boolean isGround(PrisonPlan plan, Pos p) {
+		return PlanWalker.id(plan.blocks().get(p)).equals("grass_block");
 	}
 
 	@Test
@@ -221,7 +284,7 @@ class PrisonPlannerTest {
 	void containersAreRealBlocks() {
 		everySeed(plan -> plan.containers().forEach(c -> {
 			String id = PlanWalker.id(plan.blocks().get(c.pos()));
-			assertTrue(id.equals("prison_locker") || id.equals("barrel"), c + " is " + id);
+			assertTrue(id.equals("barrel"), c + " is " + id);
 		}));
 	}
 
@@ -285,7 +348,7 @@ class PrisonPlannerTest {
 					case "lantern" -> assertTrue(full(g, p.up(1)), "lantern hangs on nothing at " + p);
 					case "ladder", "alarm" -> assertTrue(full(g, p.step(side(state).opposite(), 1)),
 							state + " has no wall at " + p);
-					case "prison_locker", "barrel", "prison_toilet", "cafeteria_table", "spruce_stairs", "lectern",
+					case "barrel", "prison_toilet", "cafeteria_table", "spruce_stairs", "lectern",
 							"prison_bed", "brewing_stand", "anvil", "grindstone" ->
 						assertFalse(g.isAir(p.up(-1)), state + " stands on nothing at " + p);
 					default -> { }
@@ -300,7 +363,7 @@ class PrisonPlannerTest {
 			int[][][] light = light(plan.blocks());
 			PlanWalker.Reach reached = PlanWalker.guardMob(plan, plan.rooms(RoomKind.GUARD_ROOM).get(0).spots().get(0));
 			for (PrisonPlan.Room room : plan.rooms()) {
-				if (room.kind() == RoomKind.GROUNDS || room.kind() == RoomKind.TOWER) {
+				if (room.kind().staffOnly && room.kind() != RoomKind.GUARD_ROOM) {
 					continue;
 				}
 				int needed = room.kind() == RoomKind.YARD ? 1 : 4;
@@ -352,8 +415,7 @@ class PrisonPlannerTest {
 				}
 				assertTrue(ids.containsAll(Set.of("prison_bed", "prison_toilet", "prison_sink", "lantern")), "" + ids);
 			}
-			assertTrue(plan.cells().get(plan.playerCell()).vented());
-			assertNotEquals(-1, plan.playerCell());
+			plan.cells().subList(0, PrisonPlan.PLAYER_CELLS).forEach(c -> assertTrue(c.vented(), "no vent: " + c));
 		});
 	}
 

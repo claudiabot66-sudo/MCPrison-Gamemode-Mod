@@ -5,20 +5,30 @@ import static com.mcprison.worldgen.plan.PlanBuilder.FEET;
 import static com.mcprison.worldgen.plan.PlanBuilder.SURFACE;
 
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 
 /** Fills carved rooms with furniture and works out where people stand to use it. */
 final class RoomFurnisher {
-	private static final String LOCKER = "mcprison:prison_locker";
 	private static final String BARREL = "minecraft:barrel[facing=up]";
 
+	/** First row of the basketball court in the yard. */
+	private static final int COURT_START = 14;
+
+	/** Rooms the schedule sends every prisoner to at once. */
+	private static final Set<RoomKind> FOR_EVERYONE =
+			EnumSet.of(RoomKind.YARD, RoomKind.CAFETERIA, RoomKind.WORKSHOP, RoomKind.SHOWERS);
+
 	private final PlanBuilder plan;
+	private final int prisoners;
 	private Frame f;
 	private RoomKind kind;
 	private List<Pos> spots;
 
-	RoomFurnisher(PlanBuilder plan) {
+	RoomFurnisher(PlanBuilder plan, int prisoners) {
 		this.plan = plan;
+		this.prisoners = prisoners;
 	}
 
 	void furnish(RoomKind kind, Frame frame) {
@@ -33,7 +43,6 @@ final class RoomFurnisher {
 			case LAUNDRY -> laundry();
 			case LIBRARY -> library();
 			case INFIRMARY -> infirmary();
-			case ROLL_CALL -> rollCall();
 			case GUARD_ROOM -> guardRoom();
 			case WARDEN_OFFICE -> wardenOffice();
 			case RECEPTION -> reception();
@@ -44,7 +53,24 @@ final class RoomFurnisher {
 			plan.ceilingLamps(f, CEILING);
 		}
 		spots.removeIf(p -> !plan.grid.isAir(p) || !plan.grid.isAir(p.up(1)));
+		if (FOR_EVERYONE.contains(kind)) {
+			addStandingRoom();
+		}
 		plan.addRoom(kind, f.interior(FEET, CEILING - 1), spots);
+	}
+
+	/** Tops the list up with open floor, every other tile first, until everyone has a place of their own. */
+	private void addStandingRoom() {
+		for (int parity = 0; parity < 2; parity++) {
+			for (int v = 1; v < f.depth(); v++) {
+				for (int u = 0; u < f.width() && spots.size() < prisoners; u++) {
+					Pos p = f.at(u, FEET, v);
+					if ((u + v) % 2 == parity && plan.isFree(p) && plan.isFree(p.up(1)) && !spots.contains(p)) {
+						spots.add(p);
+					}
+				}
+			}
+		}
 	}
 
 	private boolean put(int u, int v, String state) {
@@ -58,7 +84,11 @@ final class RoomFurnisher {
 	}
 
 	private void locker(int u, int v, Side front) {
-		plan.container(f.at(u, FEET, v), kind, Blocks.facing(LOCKER, front));
+		Pos lower = f.at(u, FEET, v);
+		if (plan.isFree(lower) && plan.isFree(lower.up(1))) {
+			plan.furnish(lower, Blocks.locker(front, false));
+			plan.furnish(lower.up(1), Blocks.locker(front, true));
+		}
 	}
 
 	private void barrel(int u, int v) {
@@ -165,7 +195,7 @@ final class RoomFurnisher {
 				}
 			}
 		}
-		lockersAlongBack(1, 3);
+		lockersAlongBack(1, 4);
 		barrel(lastU(), lastV());
 		barrel(lastU() - 1, lastV());
 		barrel(0, 0);
@@ -186,6 +216,7 @@ final class RoomFurnisher {
 		putAbove(1, lastV(), "minecraft:orange_wool");
 		barrel(lastU(), lastV());
 		locker(0, 0, f.vSide());
+		locker(1, 0, f.vSide());
 		put(2, 3, "minecraft:orange_wool");
 		spot(1, 2);
 	}
@@ -222,25 +253,9 @@ final class RoomFurnisher {
 		barrel(lastU() - 1, lastV());
 	}
 
-	/** Marked standing places in rows, facing a raised stage at the back. */
-	private void rollCall() {
-		for (int u = 1; u <= lastU() - 1; u += 2) {
-			for (int v = 2; v <= lastV() - 4; v += 2) {
-				floor(u, v, "minecraft:yellow_concrete");
-				spot(u, v);
-			}
-		}
-		for (int u = 2; u <= lastU() - 2; u++) {
-			put(u, lastV(), "minecraft:polished_andesite");
-			put(u, lastV() - 1, "minecraft:polished_andesite");
-		}
-		putAbove(f.middle(), lastV() - 1, Blocks.facing("minecraft:lectern", f.toDoor()));
-		alarmOverDoor();
-		plan.furnish(f.at(f.middle(), CEILING - 1, lastV()), Blocks.facing("mcprison:alarm", f.toDoor()));
-	}
-
 	private void guardRoom() {
-		lockersAlongBack(0, f.width());
+		lockersAlongBack(0, 3);
+		barrel(lastU(), lastV());
 		int row = f.depth() / 2;
 		for (int u = f.middle() - 1; u <= f.middle() + 1; u++) {
 			put(u, row, "minecraft:dark_oak_planks");
@@ -278,6 +293,7 @@ final class RoomFurnisher {
 		spot(f.middle(), 3);
 	}
 
+	/** Roll call rows nearest the building, a basketball court behind them, and a running track around both. */
 	private void yard() {
 		int middle = f.middle();
 		for (int u = 0; u < f.width(); u++) {
@@ -286,6 +302,7 @@ final class RoomFurnisher {
 				floor(u, v, track ? "minecraft:smooth_red_sandstone" : "minecraft:coarse_dirt");
 			}
 		}
+		rollCallRows();
 		basketballCourt(middle);
 		for (int u : new int[] {1, middle, lastU() - 1}) {
 			for (int v : new int[] {1, f.depth() / 2, lastV() - 1}) {
@@ -297,46 +314,46 @@ final class RoomFurnisher {
 		for (int side : new int[] {-1, 1}) {
 			plan.grid.set(f.at(middle + side * 4, CEILING - 1, -1), Blocks.LAMP);
 		}
-		// Flush floodlights around the court cover the ground the lamp posts do not reach.
+		// Flush floodlights cover the ground the lamp posts do not reach.
 		for (int u : new int[] {middle - 6, middle + 6}) {
-			for (int v : new int[] {5, f.depth() / 2, lastV() - 5}) {
+			for (int v : new int[] {7, COURT_START + 1, lastV() - 5}) {
 				floor(u, v, Blocks.LAMP);
 			}
 		}
-		for (int v = 4; v <= 7; v++) {
+		for (int v = COURT_START + 2; v <= COURT_START + 5; v++) {
 			put(3, v, Blocks.seat(left()));
-			spot(4, v);
 			put(lastU() - 3, v, "minecraft:smooth_stone_slab[type=bottom]");
-			spot(lastU() - 4, v);
 		}
-		put(lastU() - 3, 9, "minecraft:iron_block");
-		put(lastU() - 3, 11, "minecraft:iron_block");
-		spot(2, 2);
-		spot(lastU() - 2, 2);
-		spot(2, lastV() - 2);
-		spot(lastU() - 2, lastV() - 2);
+		put(lastU() - 3, COURT_START, "minecraft:iron_block");
+	}
+
+	private void rollCallRows() {
+		for (int v = 3; v < COURT_START - 1; v++) {
+			for (int u = 4; u <= lastU() - 4; u++) {
+				boolean marked = v % 2 == 0 && u % 2 == 0;
+				floor(u, v, marked ? "minecraft:yellow_concrete" : "minecraft:light_gray_concrete");
+				if (marked) {
+					spot(u, v);
+				}
+			}
+		}
 	}
 
 	private void basketballCourt(int middle) {
-		int near = 5;
 		int far = lastV() - 4;
 		for (int u = middle - 4; u <= middle + 4; u++) {
-			for (int v = near; v <= far; v++) {
-				boolean line = Math.abs(u - middle) == 4 || v == near || v == far || v == (near + far) / 2;
+			for (int v = COURT_START; v <= far; v++) {
+				boolean line = Math.abs(u - middle) == 4 || v == COURT_START || v == far || v == (COURT_START + far) / 2;
 				floor(u, v, line ? "minecraft:white_concrete" : "minecraft:gray_concrete");
 			}
 		}
-		for (int v : new int[] {near, far}) {
+		for (int v : new int[] {COURT_START, far}) {
 			for (int y = FEET; y < FEET + 3; y++) {
 				plan.furnish(f.at(middle, y, v), "minecraft:stone_brick_wall");
 			}
 			plan.furnish(f.at(middle, FEET + 3, v), "minecraft:white_concrete");
-			plan.furnish(f.at(middle, FEET + 3, v == near ? v + 1 : v - 1), "minecraft:hopper[facing=down]");
+			plan.furnish(f.at(middle, FEET + 3, v == far ? v - 1 : v + 1), "minecraft:hopper[facing=down]");
 		}
-		spot(middle - 2, near + 3);
-		spot(middle + 2, near + 3);
-		spot(middle - 2, far - 3);
-		spot(middle + 2, far - 3);
 	}
 
 	private void lampPost(int u, int v) {

@@ -54,7 +54,7 @@ final class PlanWalker {
 
 	static Reach player(PrisonPlan plan, boolean cellDoorsOpen, Set<Tool> tools) {
 		return new PlanWalker(plan.blocks(), tools, cellDoorsOpen, true)
-				.flood(plan.cells().get(plan.playerCell()).spawn());
+				.flood(plan.cells().get(0).spawn());
 	}
 
 	static Reach prisonerMob(PrisonPlan plan, Pos from) {
@@ -87,7 +87,8 @@ final class PlanWalker {
 			case "cell_door" -> cellDoorsOpen;
 			case "security_door" -> tools.contains(Tool.GUARD_KEYCARD);
 			case "vent_cover" -> tools.contains(Tool.SCREWDRIVER);
-			case "cracked_prison_wall" -> tools.contains(Tool.MAKESHIFT_PICKAXE) || tools.contains(Tool.SPOON);
+			case "cracked_prison_wall" -> tools.contains(Tool.SPOON);
+			case "prison_wall" -> tools.contains(Tool.MAKESHIFT_PICKAXE);
 			case "chain_link_fence", "razor_wire" -> tools.contains(Tool.WIRE_CUTTERS);
 			case "cell_bars" -> tools.contains(Tool.FILE);
 			default -> false;

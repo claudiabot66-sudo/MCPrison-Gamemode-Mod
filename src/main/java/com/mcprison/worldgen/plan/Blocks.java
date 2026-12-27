@@ -22,8 +22,13 @@ final class Blocks {
 		return id + "[facing=" + side + "]";
 	}
 
+	/** A grille standing upright, flush with the side of the wall that {@code front} points out of. */
 	static String vent(Side front) {
-		return facing("mcprison:vent_cover", front);
+		return "mcprison:vent_cover[facing=" + front.opposite() + ",half=bottom,open=true]";
+	}
+
+	static String locker(Side front, boolean upper) {
+		return "mcprison:prison_locker[facing=" + front + ",half=" + (upper ? "upper" : "lower") + "]";
 	}
 
 	static String door(String id, Side facing, boolean upper, boolean rightHinge) {

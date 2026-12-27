@@ -25,8 +25,8 @@ import com.mcprison.worldgen.plan.PrisonPlan.ToolSpot;
  */
 public final class PrisonPlanner {
 	private static final int HEIGHT = 26;
-	/** Open land kept outside the wall. */
-	private static final int APRON = 10;
+	/** Open land kept outside the wall, so that nobody has to push through trees to get away. */
+	private static final int APRON = 26;
 	private static final int WALL_THICKNESS = 2;
 	/** Ground between the wall and the building. */
 	private static final int STRIP = 8;
@@ -99,7 +99,10 @@ public final class PrisonPlanner {
 		Slot playerBlock = slots.stream().filter(s -> s.chase).findFirst().orElseThrow();
 		addTunnel(playerBlock);
 		fenceYard();
-		RoomFurnisher furnisher = new RoomFurnisher(plan);
+		Frame yard = slot(RoomKind.YARD).frame;
+		patrols.add(new Patrol("yard", false, List.of(yard.at(2, FEET, 2), yard.at(2, FEET, yard.depth() - 3),
+				yard.at(yard.width() - 3, FEET, yard.depth() - 3), yard.at(yard.width() - 3, FEET, 2))));
+		RoomFurnisher furnisher = new RoomFurnisher(plan, cells.size());
 		for (Slot slot : slots) {
 			if (slot.cellBlock == null) {
 				furnisher.furnish(slot.kind, slot.frame);
@@ -110,10 +113,9 @@ public final class PrisonPlanner {
 		trimRoofs();
 		addGate();
 		addTowers();
-		addGroundsPatrol();
-		plantTrees();
-		return new PrisonPlan(seed, plan.grid, SURFACE, walls, List.copyOf(plan.rooms), List.copyOf(cells),
-				choosePlayerCell(), List.copyOf(plan.doors), List.copyOf(patrols), List.copyOf(towerPosts),
+		addGrounds();
+		return new PrisonPlan(seed, plan.grid, SURFACE, walls, List.copyOf(plan.rooms), playerCellsFirst(),
+				List.copyOf(plan.doors), List.copyOf(patrols), List.copyOf(towerPosts),
 				List.copyOf(plan.containers), hideTools(), List.copyOf(escapeRoutes));
 	}
 
@@ -153,9 +155,8 @@ public final class PrisonPlanner {
 				groups.add(group(slot));
 			}
 		}
-		groups.add(group(new Slot(RoomKind.WORKSHOP, between(12, 16), between(10, 14))));
-		groups.add(group(new Slot(RoomKind.ROLL_CALL, between(19, 22), between(15, 17))));
-		groups.add(group(new Slot(RoomKind.YARD, between(23, 28), between(20, 24))));
+		groups.add(group(new Slot(RoomKind.WORKSHOP, between(13, 16), between(11, 14))));
+		groups.add(group(new Slot(RoomKind.YARD, between(27, 31), between(27, 30))));
 		Collections.shuffle(groups, random);
 		return groups;
 	}
@@ -229,10 +230,12 @@ public final class PrisonPlanner {
 
 	private void buildPerimeter() {
 		Box w = walls;
-		plan.grid.fill(new Box(w.x0(), SURFACE, w.z0(), w.x1(), WALL_TOP, w.z0() + 1), Blocks.CONCRETE);
-		plan.grid.fill(new Box(w.x0(), SURFACE, w.z1() - 1, w.x1(), WALL_TOP, w.z1()), Blocks.CONCRETE);
-		plan.grid.fill(new Box(w.x0(), SURFACE, w.z0(), w.x0() + 1, WALL_TOP, w.z1()), Blocks.CONCRETE);
-		plan.grid.fill(new Box(w.x1() - 1, SURFACE, w.z0(), w.x1(), WALL_TOP, w.z1()), Blocks.CONCRETE);
+		// Concrete down to the stone: nobody digs under this wall with a spoon.
+		int foundation = SURFACE - 4;
+		plan.grid.fill(new Box(w.x0(), foundation, w.z0(), w.x1(), WALL_TOP, w.z0() + 1), Blocks.CONCRETE);
+		plan.grid.fill(new Box(w.x0(), foundation, w.z1() - 1, w.x1(), WALL_TOP, w.z1()), Blocks.CONCRETE);
+		plan.grid.fill(new Box(w.x0(), foundation, w.z0(), w.x0() + 1, WALL_TOP, w.z1()), Blocks.CONCRETE);
+		plan.grid.fill(new Box(w.x1() - 1, foundation, w.z0(), w.x1(), WALL_TOP, w.z1()), Blocks.CONCRETE);
 		for (int x = w.x0(); x <= w.x1(); x++) {
 			plan.grid.set(x, WALL_TOP + 1, w.z0(), Blocks.RAZOR);
 			plan.grid.set(x, WALL_TOP + 1, w.z1(), Blocks.RAZOR);
@@ -284,16 +287,15 @@ public final class PrisonPlanner {
 		boolean east = reception.vSide() == Side.EAST;
 		plan.furnish(corridor.at(east ? 0 : corridor.width() - 1, CEILING - 1, middle),
 				Blocks.facing("mcprison:alarm", reception.vSide()));
-		plan.door(reception.at(reception.middle(), FEET, -1), Door.Type.SECURITY, reception.vSide(), -1, false);
-		plan.door(reception.at(reception.middle(), FEET, reception.depth()), Door.Type.SECURITY, reception.vSide(),
-				-1, false);
+		plan.door(reception.at(reception.middle(), FEET, -1), Door.Type.SECURITY, reception.vSide(), false);
+		plan.door(reception.at(reception.middle(), FEET, reception.depth()), Door.Type.SECURITY, reception.vSide(), false);
 	}
 
 	private void openDoorways() {
 		for (Slot slot : slots) {
 			int middle = slot.doorMiddle();
 			if (slot.kind.staffOnly) {
-				plan.door(slot.frame.at(middle, FEET, -1), Door.Type.SECURITY, slot.frame.vSide(), -1, false);
+				plan.door(slot.frame.at(middle, FEET, -1), Door.Type.SECURITY, slot.frame.vSide(), false);
 				continue;
 			}
 			plan.carve(slot.frame.box(middle - 1, FEET, -1, middle + 1, FEET + 2, -1));
@@ -344,6 +346,7 @@ public final class PrisonPlanner {
 		return f.vSide() == Side.NORTH ? f.z() - walls.z0() : walls.z1() - f.z();
 	}
 
+	/** Crumbling masonry a spoon gets through, then a patch in the outer wall whose far side needs the pickaxe. */
 	private void addWeakWall() {
 		List<Slot> options = slots.stream().filter(s -> CAN_HAVE_WEAK_WALL.contains(s.kind)).toList();
 		Slot slot = options.get(random.nextInt(options.size()));
@@ -352,11 +355,11 @@ public final class PrisonPlanner {
 		int outer = outerWallV(f);
 		plan.grid.fill(f.box(u - 1, SURFACE + 1, outer - 1, u + 1, FEET + 2, outer), Blocks.WALL);
 		plan.grid.fill(f.box(u, FEET, slot.depth, u, FEET + 1, slot.depth), Blocks.CRACKED);
-		plan.grid.fill(f.box(u, FEET, outer - 1, u, FEET + 1, outer), Blocks.CRACKED);
+		plan.grid.fill(f.box(u, FEET, outer - 1, u, FEET + 1, outer - 1), Blocks.CRACKED);
 		plan.keepClear(f.at(u, FEET, slot.depth - 1));
 		plan.keepClear(f.at(u, FEET, slot.depth - 2));
-		escapeRoutes.add(new EscapeRoute(EscapeRoute.Kind.WEAK_WALL, List.of(Tool.MAKESHIFT_PICKAXE),
-				f.at(u, FEET, slot.depth), f.at(u, FEET, outer + 1)));
+		escapeRoutes.add(new EscapeRoute(EscapeRoute.Kind.WEAK_WALL, List.of(Tool.SPOON, Tool.MAKESHIFT_PICKAXE),
+				f.at(u, FEET, outer + 1)));
 	}
 
 	/** A drain from the service chase, under the grounds and the wall, to an outfall in the open. */
@@ -386,8 +389,7 @@ public final class PrisonPlanner {
 		plan.grid.fill(f.box(0, low, start, 0, SURFACE, start), Blocks.facing("minecraft:ladder", f.uSide()));
 		plan.grid.fill(f.box(-1, SURFACE, end - 1, 1, SURFACE, end + 1), "minecraft:stone_bricks");
 		plan.grid.fill(f.box(0, low, end, 0, SURFACE, end), Blocks.facing("minecraft:ladder", f.toDoor()));
-		Pos vent = f.at(1, FEET, 1);
-		escapeRoutes.add(new EscapeRoute(EscapeRoute.Kind.TUNNEL, List.of(Tool.SCREWDRIVER, Tool.FILE), vent,
+		escapeRoutes.add(new EscapeRoute(EscapeRoute.Kind.TUNNEL, List.of(Tool.SCREWDRIVER, Tool.FILE),
 				f.at(0, FEET, end + 1)));
 	}
 
@@ -414,7 +416,7 @@ public final class PrisonPlanner {
 		plan.carve(f.box(gap - 2, FEET, outer - 1, gap + 2, FEET + 4, outer - 1));
 		plan.grid.fill(f.box(gap - 2, FEET, outer, gap + 2, FEET + 4, outer), Blocks.FENCE);
 		escapeRoutes.add(new EscapeRoute(EscapeRoute.Kind.FENCE, List.of(Tool.WIRE_CUTTERS),
-				f.at(gap, FEET, yard.depth), f.at(gap, FEET, outer + 1)));
+				f.at(gap, FEET, outer + 1)));
 	}
 
 	private void fencePost(Pos base) {
@@ -438,10 +440,10 @@ public final class PrisonPlanner {
 		plan.carve(f.box(middle, FEET, outer - 1, middle + 1, FEET + 1, outer));
 		// Hinges go on the outer posts so the pair opens from the middle.
 		boolean clockwise = f.vSide() == Side.EAST;
-		plan.door(f.at(middle, FEET, outer - 1), Door.Type.SECURITY, f.vSide(), -1, !clockwise);
-		plan.door(f.at(middle + 1, FEET, outer - 1), Door.Type.SECURITY, f.vSide(), -1, clockwise);
+		plan.door(f.at(middle, FEET, outer - 1), Door.Type.SECURITY, f.vSide(), !clockwise);
+		plan.door(f.at(middle + 1, FEET, outer - 1), Door.Type.SECURITY, f.vSide(), clockwise);
 		escapeRoutes.add(new EscapeRoute(EscapeRoute.Kind.FRONT_GATE, List.of(Tool.GUARD_KEYCARD),
-				f.at(middle, FEET, -1), f.at(middle, FEET, outer + 1)));
+				f.at(middle, FEET, outer + 1)));
 	}
 
 	// --- Finishing -----------------------------------------------------------------------------------------
@@ -506,13 +508,17 @@ public final class PrisonPlanner {
 				"minecraft:spruce_trapdoor[facing=" + f.uSide() + ",half=top,open=false]");
 		plan.grid.set(f.at(6, TOWER_FLOOR + 2, 3), Blocks.facing("mcprison:searchlight", f.uSide()));
 		plan.grid.set(f.at(3, TOWER_FLOOR + 2, 6), Blocks.facing("mcprison:searchlight", f.vSide()));
-		plan.door(f.at(5, FEET, 3), Door.Type.SECURITY, f.uSide().opposite(), -1, false);
+		plan.door(f.at(5, FEET, 3), Door.Type.SECURITY, f.uSide().opposite(), false);
 		Pos post = f.at(4, TOWER_FLOOR + 1, 4);
 		towerPosts.add(post);
 		plan.addRoom(RoomKind.TOWER, f.box(1, TOWER_FLOOR + 1, 1, 5, TOWER_FLOOR + 3, 5), List.of(post));
 	}
 
-	private void addGroundsPatrol() {
+	/**
+	 * The open ground inside the wall. It is split into boxes that leave out the buildings, because a doorway
+	 * inside one of them would count as being outdoors.
+	 */
+	private void addGrounds() {
 		int x0 = walls.x0() + 7;
 		int x1 = walls.x1() - 7;
 		int z0 = walls.z0() + 7;
@@ -522,71 +528,78 @@ public final class PrisonPlanner {
 		List<Pos> round = List.of(new Pos(x0, FEET, z0), new Pos(x, FEET, z0), new Pos(x1, FEET, z0),
 				new Pos(x1, FEET, z), new Pos(x1, FEET, z1), new Pos(x, FEET, z1), new Pos(x0, FEET, z1),
 				new Pos(x0, FEET, z));
-		plan.addRoom(RoomKind.GROUNDS, new Box(walls.x0() + WALL_THICKNESS, FEET, walls.z0() + WALL_THICKNESS,
-				walls.x1() - WALL_THICKNESS, WALL_TOP, walls.z1() - WALL_THICKNESS), round);
 		patrols.add(new Patrol("perimeter", true, round));
+
+		int near = WALL_THICKNESS;
+		int far = WALL_THICKNESS + STRIP - 1;
+		grounds(new Box(walls.x0() + near, 0, walls.z0() + near, walls.x1() - near, HEIGHT - 1, walls.z0() + far),
+				List.of(round.get(0), round.get(1), round.get(2)));
+		grounds(new Box(walls.x0() + near, 0, walls.z1() - far, walls.x1() - near, HEIGHT - 1, walls.z1() - near),
+				List.of(round.get(4), round.get(5), round.get(6)));
+		grounds(new Box(walls.x0() + near, 0, walls.z0() + near, walls.x0() + far, HEIGHT - 1, walls.z1() - near),
+				List.of(round.get(7)));
+		grounds(new Box(walls.x1() - far, 0, walls.z0() + near, walls.x1() - near, HEIGHT - 1, walls.z1() - near),
+				List.of(round.get(3)));
+		addPockets(corridor.z() - 2, Side.NORTH);
+		addPockets(corridor.z() + corridor.depth() + 1, Side.SOUTH);
 	}
 
-	private void plantTrees() {
-		int inset = 3;
-		for (int x = inset; x < plan.grid.width - inset; x += between(6, 13)) {
-			plantTree(x, inset);
-			plantTree(Math.min(x + 3, plan.grid.width - 1 - inset), plan.grid.depth - 1 - inset);
-		}
-		for (int z = inset + 7; z < plan.grid.depth - inset - 7; z += between(6, 13)) {
-			plantTree(inset, z);
-			plantTree(plan.grid.width - 1 - inset, z);
-		}
-	}
-
-	private void plantTree(int x, int z) {
-		boolean nearExit = escapeRoutes.stream()
-				.anyMatch(r -> Math.abs(r.exit().x() - x) < 5 && Math.abs(r.exit().z() - z) < 8);
-		int trunk = between(4, 5);
-		Box crown = new Box(x - 2, FEET + 2, z - 2, x + 2, FEET + trunk, z + 2);
-		if (nearExit || !plan.grid.get(x, SURFACE, z).equals("minecraft:grass_block") || !isEmpty(crown)) {
-			return;
-		}
-		String leaves = "minecraft:oak_leaves[persistent=true]";
-		plan.grid.fill(new Box(x - 2, FEET + trunk - 2, z - 2, x + 2, FEET + trunk - 1, z + 2), leaves);
-		plan.grid.fill(new Box(x - 1, FEET + trunk, z - 1, x + 1, FEET + trunk, z + 1), leaves);
-		plan.grid.set(x, FEET + trunk + 1, z, leaves);
-		plan.grid.fill(new Box(x, FEET, z, x, FEET + trunk, z), "minecraft:oak_log");
-	}
-
-	private boolean isEmpty(Box box) {
-		for (int x = box.x0(); x <= box.x1(); x++) {
-			for (int y = box.y0(); y <= box.y1(); y++) {
-				for (int z = box.z0(); z <= box.z1(); z++) {
-					if (!plan.grid.isAir(new Pos(x, y, z))) {
-						return false;
-					}
+	/** Ground between the backs of one row of rooms and the strip along the wall. */
+	private void addPockets(int z, Side outwards) {
+		int stripZ = outwards == Side.NORTH ? walls.z0() + WALL_THICKNESS + STRIP : walls.z1() - WALL_THICKNESS - STRIP;
+		int length = Math.abs(stripZ - z) + 1;
+		int from = walls.x0() + WALL_THICKNESS + STRIP;
+		int to = walls.x1() - WALL_THICKNESS - STRIP;
+		int runStart = from;
+		int runDepth = openFrom(from, z, outwards, length);
+		for (int x = from + 1; x <= to + 1; x++) {
+			int depth = x > to ? -1 : openFrom(x, z, outwards, length);
+			if (depth != runDepth) {
+				if (runDepth < length) {
+					Pos inner = new Pos(runStart, 0, z + outwards.dz * runDepth);
+					Pos outer = new Pos(x - 1, HEIGHT - 1, stripZ);
+					grounds(Box.of(inner, outer), List.of(new Pos((runStart + x - 1) / 2, FEET, stripZ)));
 				}
+				runStart = x;
+				runDepth = depth;
 			}
 		}
-		return true;
 	}
 
-	private int choosePlayerCell() {
-		List<Integer> vented = new ArrayList<>();
-		for (int i = 0; i < cells.size(); i++) {
-			if (cells.get(i).vented()) {
-				vented.add(i);
+	/** How far out from the corridor the open ground starts in this column. */
+	private int openFrom(int x, int z, Side outwards, int length) {
+		for (int v = length - 1; v >= 0; v--) {
+			int at = z + outwards.dz * v;
+			if (plan.roof[x][at] > 0 || slot(RoomKind.YARD).frame.box(-1, 0, 0, slot(RoomKind.YARD).width, 0,
+					slot(RoomKind.YARD).depth).containsColumn(x, at)) {
+				return v + 1;
 			}
 		}
-		return vented.get(random.nextInt(vented.size()));
+		return 0;
 	}
 
+	private void grounds(Box box, List<Pos> spots) {
+		plan.addRoom(RoomKind.GROUNDS, box, spots);
+	}
+
+	private List<Cell> playerCellsFirst() {
+		List<Cell> vented = new ArrayList<>(cells.stream().filter(Cell::vented).toList());
+		Collections.shuffle(vented, random);
+		List<Cell> ordered = new ArrayList<>(vented.subList(0, PrisonPlan.PLAYER_CELLS));
+		cells.stream().filter(c -> !ordered.contains(c)).toList().forEach(ordered::add);
+		return List.copyOf(ordered);
+	}
+
+	/** A spoon, a keycard and one other tool lie in barrels. Lockers and the crafting table supply the rest. */
 	private List<ToolSpot> hideTools() {
 		List<Container> free = new ArrayList<>(plan.containers);
 		Collections.shuffle(free, random);
 		List<ToolSpot> spots = new ArrayList<>();
 		hide(Tool.GUARD_KEYCARD, EnumSet.of(RoomKind.GUARD_ROOM), free, spots);
-		hide(Tool.MAKESHIFT_PICKAXE, EnumSet.of(RoomKind.WORKSHOP), free, spots);
 		hide(Tool.SPOON, EnumSet.of(RoomKind.KITCHEN), free, spots);
-		hide(Tool.SCREWDRIVER, EnumSet.of(RoomKind.WORKSHOP, RoomKind.LAUNDRY), free, spots);
-		hide(Tool.WIRE_CUTTERS, EnumSet.of(RoomKind.WORKSHOP, RoomKind.LAUNDRY, RoomKind.SHOWERS), free, spots);
-		hide(Tool.FILE, EnumSet.of(RoomKind.KITCHEN, RoomKind.LIBRARY, RoomKind.INFIRMARY), free, spots);
+		List<Tool> others = List.of(Tool.SCREWDRIVER, Tool.WIRE_CUTTERS, Tool.FILE, Tool.MAKESHIFT_PICKAXE);
+		hide(others.get(random.nextInt(others.size())),
+				EnumSet.of(RoomKind.WORKSHOP, RoomKind.LAUNDRY, RoomKind.LIBRARY, RoomKind.INFIRMARY), free, spots);
 		return List.copyOf(spots);
 	}
 

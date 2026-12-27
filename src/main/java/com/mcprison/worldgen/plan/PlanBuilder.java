@@ -84,11 +84,11 @@ final class PlanBuilder {
 		}
 	}
 
-	void door(Pos lower, Door.Type type, Side facing, int cell, boolean rightHinge) {
+	void door(Pos lower, Door.Type type, Side facing, boolean rightHinge) {
 		String id = type == Door.Type.CELL ? "mcprison:cell_door" : "mcprison:security_door";
 		grid.set(lower, Blocks.door(id, facing, false, rightHinge));
 		grid.set(lower.up(1), Blocks.door(id, facing, true, rightHinge));
-		doors.add(new Door(lower, type, facing, cell));
+		doors.add(new Door(lower, type, facing));
 		keepClear(lower.step(facing, 1));
 		keepClear(lower.step(facing.opposite(), 1));
 	}
