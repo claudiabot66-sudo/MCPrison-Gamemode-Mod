@@ -302,6 +302,7 @@ public final class PrisonGame {
 		prisoner.lastMeal = -1;
 		prisoner.arrivedAt = this.level().getGameTime();
 		this.state.setDirty();
+		player.getInventory().clearContent();
 		this.sendToCell(player);
 		title(player, Component.translatable("title.mcprison.welcome").withStyle(ChatFormatting.GOLD),
 				Component.translatable("title.mcprison.welcome.subtitle"));
@@ -430,11 +431,9 @@ public final class PrisonGame {
 		if (period == SchedulePeriod.WAKE_UP) {
 			PrisonPopulation.replenish(this.level(), this.state.layout);
 		}
-		if (firstTick) {
-			this.applyLights();
-			return;
+		if (!firstTick) {
+			this.playToPrisoners(ModSounds.SCHEDULE_BELL, 0.7F);
 		}
-		this.playToPrisoners(ModSounds.SCHEDULE_BELL, 0.7F);
 		this.applyDoors();
 		this.applyLights();
 	}
@@ -717,6 +716,7 @@ public final class PrisonGame {
 		title(player, Component.translatable("title.mcprison.escaped").withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD),
 				Component.translatable("title.mcprison.escaped.subtitle"));
 		award(player, "escape");
+		player.sendSystemMessage(Component.translatable("message.mcprison.new_sentence").withStyle(ChatFormatting.GRAY));
 		int seconds = (int) ((this.level().getGameTime() - prisoner.arrivedAt) / 20);
 		if (ServerPlayNetworking.canSend(player, ModNetworking.EscapedPayload.TYPE)) {
 			ServerPlayNetworking.send(player, new ModNetworking.EscapedPayload(this.day(), prisoner.timesCaught, prisoner.blocksBroken, seconds));
@@ -762,7 +762,6 @@ public final class PrisonGame {
 		this.assaultUntil.clear();
 		this.state.prisoners.values().forEach(prisoner -> prisoner.settled = false);
 		for (ServerPlayer player : List.copyOf(this.server.getPlayerList().getPlayers())) {
-			player.getInventory().clearContent();
 			this.sendFootprint(player);
 			PrisonState.Prisoner prisoner = this.state.prisoners.get(player.getUUID());
 			if (prisoner != null) {

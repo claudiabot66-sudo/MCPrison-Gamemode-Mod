@@ -58,7 +58,7 @@
   "message.mcprison.locker_found": "Found %s",
   "message.mcprison.door_locked": "Locked until morning",
   "message.mcprison.needs_keycard": "Needs a Guard Keycard",
-  "message.mcprison.needs_tool": "You need a %s to break this",
+  "message.mcprison.needs_tool": "Tool needed: %s",
   "message.mcprison.unbreakable": "This will not budge",
   "message.mcprison.others_inside": "Other prisoners are still inside. Wait until everyone is out.",
   "offence.mcprison.none": "You were taken back to your cell",
@@ -119,5 +119,6 @@
   "subtitles.mcprison.tool_file": "Metal rasps",
   "subtitles.mcprison.block_breach": "Barrier gives way",
   "subtitles.mcprison.caught": "Prisoner caught",
-  "subtitles.mcprison.escape": "Prisoner escapes"
+  "subtitles.mcprison.escape": "Prisoner escapes",
+  "message.mcprison.new_sentence": "Want another go? Use /prison new for a fresh prison."
 }
