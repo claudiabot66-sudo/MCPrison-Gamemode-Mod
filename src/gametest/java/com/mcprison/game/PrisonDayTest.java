@@ -37,6 +37,7 @@ public class PrisonDayTest implements FabricGameTest {
 	private static final int BEDTIME_CHECK = 17500;
 	private static final int CATCH_TICKS = 600;
 	private static final int LOCKDOWN_CHECK_TICKS = 1500;
+	private static final int MAX_RELOCATIONS = 3;
 
 	private final List<String> problems = new ArrayList<>();
 	private final Map<UUID, Vec3> lastSeen = new HashMap<>();
@@ -157,6 +158,9 @@ public class PrisonDayTest implements FabricGameTest {
 			this.problems.add(asleep + " prisoners are out of their cells in a lockdown");
 		}
 		System.out.printf("[prison day] lockdown with %d guards, %d mobs relocated in all%n", guards.size(), this.relocations);
+		if (this.relocations > MAX_RELOCATIONS) {
+			this.problems.add(this.relocations + " mobs got stuck and had to be relocated");
+		}
 		game.level().getServer().getPlayerList().remove(this.player);
 		this.next();
 		this.problems.forEach(problem -> System.out.println("[prison day] PROBLEM " + problem));
