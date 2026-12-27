@@ -2,13 +2,17 @@ package com.mcprison.playtest;
 
 import com.mcprison.client.EscapedScreen;
 import com.mcprison.entity.GuardEntity;
+import com.mcprison.entity.PrisonMob;
+import com.mcprison.entity.PrisonerActivity;
 import com.mcprison.entity.PrisonerEntity;
+import com.mcprison.entity.logic.GuardBrain;
 import com.mcprison.game.PrisonGame;
 import com.mcprison.prison.PrisonCell;
 import com.mcprison.prison.PrisonLayout;
 import com.mcprison.prison.PrisonRoom;
 import com.mcprison.prison.RoomType;
 import com.mcprison.registry.ModBlocks;
+import com.mcprison.registry.ModEntities;
 import com.mcprison.registry.ModItems;
 import com.mcprison.schedule.SchedulePeriod;
 import java.nio.file.Files;
@@ -37,6 +41,7 @@ import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
@@ -85,6 +90,7 @@ public class Playtest implements ClientModInitializer {
 		this.scene("schedule", this::schedule);
 		this.scene("items", this::items);
 		this.scene("blocks", this::blocks);
+		this.scene("poses", this::poses);
 		this.scene("tour 1", () -> this.tour("seed1"));
 		this.scene("escape", this::escape);
 		this.scene("tour 2", () -> this.tour("seed2"));
@@ -466,6 +472,71 @@ public class Playtest implements ClientModInitializer {
 			this.shot("blocks_back_" + i);
 		}
 		this.camera(false);
+	}
+
+	/** Every pose and outfit of both mobs, on the platform the blocks stand on. */
+	private void poses() throws Exception {
+		BlockPos row = this.layout().origin().offset(0, 120, -87);
+		this.onServer(player -> {
+			ServerLevel level = player.serverLevel();
+			int x = 0;
+			for (PrisonerActivity activity : PrisonerActivity.values()) {
+				PrisonerEntity prisoner = this.pose(ModEntities.PRISONER.create(level), row.east(x), x / 2);
+				if (activity == PrisonerActivity.SLEEP) {
+					BlockPos head = row.offset(x, 0, 1);
+					BlockState bed = ModBlocks.PRISON_BED.defaultBlockState();
+					level.setBlockAndUpdate(head.north(), bed);
+					bed.getBlock().setPlacedBy(level, head.north(), bed, player, ItemStack.EMPTY);
+					prisoner.startSleeping(head.north().relative(bed.getValue(BlockStateProperties.HORIZONTAL_FACING)));
+				}
+				this.setData(PrisonerEntity.class, "ACTIVITY", prisoner, activity.ordinal());
+				x += 2;
+			}
+			this.pose(ModEntities.PRISONER.create(level), row.east(x), 1).knockOut();
+			x += 4;
+			for (GuardBrain.Mode mode : GuardBrain.Mode.values()) {
+				GuardEntity guard = this.pose(ModEntities.GUARD.create(level), row.east(x), x / 2);
+				this.setData(GuardEntity.class, "MODE", guard, mode.ordinal());
+				this.setData(GuardEntity.class, "RIOT_GEAR", guard, mode == GuardBrain.Mode.LOCKDOWN);
+				x += 2;
+			}
+			this.pose(ModEntities.GUARD.create(level), row.east(x), 1).knockOut();
+			return null;
+		});
+		this.camera(true);
+		this.time(6000);
+		for (int i = 0; i < 8; i++) {
+			Vec3 middle = Vec3.atBottomCenterOf(row.offset(i * 4 + 1, 1, 0));
+			this.view(middle.add(0.4, 1.0, -3.2), middle);
+			this.shot("poses_front_" + i);
+		}
+		for (int i = 0; i < 4; i++) {
+			Vec3 middle = Vec3.atBottomCenterOf(row.offset(i * 8 + 3, 1, 0));
+			this.view(middle.add(2.5, 1.6, 4.5), middle);
+			this.shot("poses_back_" + i);
+		}
+		this.camera(false);
+	}
+
+	private <T extends PrisonMob> T pose(T mob, BlockPos pos, int index) {
+		mob.assign(index);
+		mob.setNoAi(true);
+		mob.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 180, 0);
+		mob.setYBodyRot(180);
+		mob.setYHeadRot(180);
+		mob.level().addFreshEntity(mob);
+		return mob;
+	}
+
+	@SuppressWarnings("unchecked")
+	private <T> void setData(Class<?> owner, String field, Entity entity, T value) {
+		try {
+			var accessor = owner.getDeclaredField(field);
+			accessor.setAccessible(true);
+			entity.getEntityData().set((EntityDataAccessor<T>) accessor.get(null), value);
+		} catch (ReflectiveOperationException e) {
+			throw new IllegalStateException(e);
+		}
 	}
 
 	private void tour(String name) throws Exception {
