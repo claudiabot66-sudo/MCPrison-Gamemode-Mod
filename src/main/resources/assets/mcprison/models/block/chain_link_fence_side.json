@@ -1,0 +1,73 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "mcprison:block/steel",
+    "chain_link_mesh": "mcprison:block/chain_link_mesh",
+    "steel": "mcprison:block/steel"
+  },
+  "elements": [
+    {
+      "from": [
+        8,
+        0,
+        0
+      ],
+      "to": [
+        8,
+        16,
+        8
+      ],
+      "faces": {
+        "east": {
+          "texture": "#chain_link_mesh",
+          "uv": [
+            8,
+            0,
+            0,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#chain_link_mesh",
+          "uv": [
+            0,
+            0,
+            8,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        7.25,
+        14,
+        0
+      ],
+      "to": [
+        8.75,
+        15.5,
+        7.25
+      ],
+      "faces": {
+        "north": {
+          "texture": "#steel",
+          "cullface": "north"
+        },
+        "east": {
+          "texture": "#steel"
+        },
+        "west": {
+          "texture": "#steel"
+        },
+        "up": {
+          "texture": "#steel"
+        },
+        "down": {
+          "texture": "#steel"
+        }
+      }
+    }
+  ]
+}

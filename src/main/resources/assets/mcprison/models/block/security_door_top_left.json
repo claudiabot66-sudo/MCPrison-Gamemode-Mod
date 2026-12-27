@@ -1,0 +1,305 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "mcprison:block/painted_steel",
+    "lock_plate": "mcprison:block/lock_plate",
+    "painted_steel": "mcprison:block/painted_steel",
+    "steel": "mcprison:block/steel",
+    "wired_glass": "mcprison:block/wired_glass"
+  },
+  "elements": [
+    {
+      "from": [
+        0.5,
+        0,
+        0
+      ],
+      "to": [
+        2.5,
+        16,
+        4
+      ],
+      "faces": {
+        "north": {
+          "texture": "#painted_steel",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#painted_steel"
+        },
+        "east": {
+          "texture": "#painted_steel"
+        },
+        "west": {
+          "texture": "#painted_steel"
+        },
+        "up": {
+          "texture": "#painted_steel",
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#painted_steel",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        0.5,
+        0,
+        12
+      ],
+      "to": [
+        2.5,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#painted_steel"
+        },
+        "south": {
+          "texture": "#painted_steel",
+          "cullface": "south"
+        },
+        "east": {
+          "texture": "#painted_steel"
+        },
+        "west": {
+          "texture": "#painted_steel"
+        },
+        "up": {
+          "texture": "#painted_steel",
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#painted_steel",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        0.5,
+        0,
+        4
+      ],
+      "to": [
+        2.5,
+        5,
+        12
+      ],
+      "faces": {
+        "east": {
+          "texture": "#painted_steel"
+        },
+        "west": {
+          "texture": "#painted_steel"
+        },
+        "up": {
+          "texture": "#painted_steel"
+        },
+        "down": {
+          "texture": "#painted_steel",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        0.5,
+        13,
+        4
+      ],
+      "to": [
+        2.5,
+        16,
+        12
+      ],
+      "faces": {
+        "east": {
+          "texture": "#painted_steel"
+        },
+        "west": {
+          "texture": "#painted_steel"
+        },
+        "up": {
+          "texture": "#painted_steel",
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#painted_steel"
+        }
+      }
+    },
+    {
+      "from": [
+        1.25,
+        5,
+        4
+      ],
+      "to": [
+        1.75,
+        13,
+        12
+      ],
+      "faces": {
+        "east": {
+          "texture": "#wired_glass"
+        },
+        "west": {
+          "texture": "#wired_glass"
+        }
+      }
+    },
+    {
+      "from": [
+        0.25,
+        4,
+        3
+      ],
+      "to": [
+        2.75,
+        5.5,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#steel"
+        },
+        "south": {
+          "texture": "#steel"
+        },
+        "east": {
+          "texture": "#steel"
+        },
+        "west": {
+          "texture": "#steel"
+        },
+        "up": {
+          "texture": "#steel"
+        },
+        "down": {
+          "texture": "#steel"
+        }
+      }
+    },
+    {
+      "from": [
+        0.25,
+        12.5,
+        3
+      ],
+      "to": [
+        2.75,
+        14,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#steel"
+        },
+        "south": {
+          "texture": "#steel"
+        },
+        "east": {
+          "texture": "#steel"
+        },
+        "west": {
+          "texture": "#steel"
+        },
+        "up": {
+          "texture": "#steel"
+        },
+        "down": {
+          "texture": "#steel"
+        }
+      }
+    },
+    {
+      "from": [
+        0.25,
+        5.5,
+        3
+      ],
+      "to": [
+        2.75,
+        12.5,
+        4.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#steel"
+        },
+        "south": {
+          "texture": "#steel"
+        },
+        "east": {
+          "texture": "#steel"
+        },
+        "west": {
+          "texture": "#steel"
+        }
+      }
+    },
+    {
+      "from": [
+        0.25,
+        5.5,
+        11.5
+      ],
+      "to": [
+        2.75,
+        12.5,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#steel"
+        },
+        "south": {
+          "texture": "#steel"
+        },
+        "east": {
+          "texture": "#steel"
+        },
+        "west": {
+          "texture": "#steel"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0.5,
+        12.5
+      ],
+      "to": [
+        3,
+        3.5,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#lock_plate"
+        },
+        "south": {
+          "texture": "#lock_plate"
+        },
+        "east": {
+          "texture": "#lock_plate"
+        },
+        "west": {
+          "texture": "#lock_plate",
+          "cullface": "west"
+        },
+        "up": {
+          "texture": "#lock_plate"
+        },
+        "down": {
+          "texture": "#lock_plate"
+        }
+      }
+    }
+  ]
+}

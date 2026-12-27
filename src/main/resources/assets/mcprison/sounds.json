@@ -1,0 +1,91 @@
+{
+  "alarm_siren": {
+    "subtitle": "subtitles.mcprison.alarm_siren",
+    "sounds": [
+      "mcprison:alarm_siren"
+    ]
+  },
+  "schedule_bell": {
+    "subtitle": "subtitles.mcprison.schedule_bell",
+    "sounds": [
+      "mcprison:schedule_bell"
+    ]
+  },
+  "guard_whistle": {
+    "subtitle": "subtitles.mcprison.guard_whistle",
+    "sounds": [
+      "mcprison:guard_whistle"
+    ]
+  },
+  "cell_door_open": {
+    "subtitle": "subtitles.mcprison.cell_door_open",
+    "sounds": [
+      "mcprison:cell_door_open"
+    ]
+  },
+  "cell_door_close": {
+    "subtitle": "subtitles.mcprison.cell_door_close",
+    "sounds": [
+      "mcprison:cell_door_close"
+    ]
+  },
+  "security_door_open": {
+    "subtitle": "subtitles.mcprison.security_door_open",
+    "sounds": [
+      "mcprison:security_door_open"
+    ]
+  },
+  "security_door_close": {
+    "subtitle": "subtitles.mcprison.security_door_close",
+    "sounds": [
+      "mcprison:security_door_close"
+    ]
+  },
+  "tool_chip": {
+    "subtitle": "subtitles.mcprison.tool_chip",
+    "sounds": [
+      "mcprison:tool_chip1",
+      "mcprison:tool_chip2",
+      "mcprison:tool_chip3"
+    ]
+  },
+  "tool_unscrew": {
+    "subtitle": "subtitles.mcprison.tool_unscrew",
+    "sounds": [
+      "mcprison:tool_unscrew1",
+      "mcprison:tool_unscrew2"
+    ]
+  },
+  "tool_snip": {
+    "subtitle": "subtitles.mcprison.tool_snip",
+    "sounds": [
+      "mcprison:tool_snip1",
+      "mcprison:tool_snip2"
+    ]
+  },
+  "tool_file": {
+    "subtitle": "subtitles.mcprison.tool_file",
+    "sounds": [
+      "mcprison:tool_file1",
+      "mcprison:tool_file2"
+    ]
+  },
+  "block_breach": {
+    "subtitle": "subtitles.mcprison.block_breach",
+    "sounds": [
+      "mcprison:block_breach"
+    ]
+  },
+  "caught": {
+    "subtitle": "subtitles.mcprison.caught",
+    "sounds": [
+      "mcprison:caught"
+    ]
+  },
+  "escape": {
+    "subtitle": "subtitles.mcprison.escape",
+    "sounds": [
+      "mcprison:escape"
+    ]
+  }
+}

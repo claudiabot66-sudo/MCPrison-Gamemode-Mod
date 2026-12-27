@@ -26,7 +26,6 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -302,6 +301,7 @@ public final class PrisonGame {
 		prisoner.lastMeal = -1;
 		prisoner.arrivedAt = this.level().getGameTime();
 		this.state.setDirty();
+		player.getInventory().clearContent();
 		this.sendToCell(player);
 		title(player, Component.translatable("title.mcprison.welcome").withStyle(ChatFormatting.GOLD),
 				Component.translatable("title.mcprison.welcome.subtitle"));
@@ -430,11 +430,9 @@ public final class PrisonGame {
 		if (period == SchedulePeriod.WAKE_UP) {
 			PrisonPopulation.replenish(this.level(), this.state.layout);
 		}
-		if (firstTick) {
-			this.applyLights();
-			return;
+		if (!firstTick) {
+			this.playToPrisoners(ModSounds.SCHEDULE_BELL, 0.7F);
 		}
-		this.playToPrisoners(ModSounds.SCHEDULE_BELL, 0.7F);
 		this.applyDoors();
 		this.applyLights();
 	}
@@ -518,14 +516,17 @@ public final class PrisonGame {
 
 	// ---- Breaking and restoring ----
 
-	/** Called before any block in the world changes. Property changes such as a door opening are not damage. */
+	/**
+	 * Called before any block in the world changes. Property changes such as a door opening are not damage,
+	 * except on bars and fences, which let go of a neighbour that was broken.
+	 */
 	public void beforeBlockChange(ServerLevel level, BlockPos pos, BlockState next) {
 		if (this.busy || this.state.layout == null || level != this.level() || !this.state.layout.inFootprint(pos)
 				|| this.state.originals.containsKey(pos)) {
 			return;
 		}
 		BlockState current = level.getBlockState(pos);
-		if (!current.is(next.getBlock())) {
+		if (!current.is(next.getBlock()) || current.getBlock() instanceof CrossCollisionBlock) {
 			this.state.originals.put(pos.immutable(), current);
 			this.state.setDirty();
 		}
@@ -550,27 +551,12 @@ public final class PrisonGame {
 		int changed = 0;
 		this.busy = true;
 		try {
-			// First every block exactly as it was, without neighbours reacting to a half finished wall.
+			// Exactly as they were, without neighbours reacting to a half finished wall.
 			for (Map.Entry<BlockPos, BlockState> entry : originals.entrySet()) {
 				if (!this.level().getBlockState(entry.getKey()).is(entry.getValue().getBlock())) {
 					changed++;
 				}
 				this.level().setBlock(entry.getKey(), entry.getValue(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
-			}
-			// Then bars and fences reconnect, including ones that were never broken themselves.
-			Set<BlockPos> touched = new HashSet<>();
-			for (BlockPos pos : originals.keySet()) {
-				touched.add(pos);
-				for (Direction direction : Direction.Plane.HORIZONTAL) {
-					touched.add(pos.relative(direction));
-				}
-			}
-			for (BlockPos pos : touched) {
-				BlockState current = this.level().getBlockState(pos);
-				if (current.getBlock() instanceof CrossCollisionBlock) {
-					this.level().setBlock(pos, Block.updateFromNeighbourShapes(current, this.level(), pos),
-							Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
-				}
 			}
 		} finally {
 			this.busy = false;
@@ -717,6 +703,7 @@ public final class PrisonGame {
 		title(player, Component.translatable("title.mcprison.escaped").withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD),
 				Component.translatable("title.mcprison.escaped.subtitle"));
 		award(player, "escape");
+		player.sendSystemMessage(Component.translatable("message.mcprison.new_sentence").withStyle(ChatFormatting.GRAY));
 		int seconds = (int) ((this.level().getGameTime() - prisoner.arrivedAt) / 20);
 		if (ServerPlayNetworking.canSend(player, ModNetworking.EscapedPayload.TYPE)) {
 			ServerPlayNetworking.send(player, new ModNetworking.EscapedPayload(this.day(), prisoner.timesCaught, prisoner.blocksBroken, seconds));
@@ -762,7 +749,6 @@ public final class PrisonGame {
 		this.assaultUntil.clear();
 		this.state.prisoners.values().forEach(prisoner -> prisoner.settled = false);
 		for (ServerPlayer player : List.copyOf(this.server.getPlayerList().getPlayers())) {
-			player.getInventory().clearContent();
 			this.sendFootprint(player);
 			PrisonState.Prisoner prisoner = this.state.prisoners.get(player.getUUID());
 			if (prisoner != null) {

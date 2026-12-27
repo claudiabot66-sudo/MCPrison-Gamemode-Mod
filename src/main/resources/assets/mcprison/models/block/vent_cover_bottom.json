@@ -1,0 +1,242 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "mcprison:block/vent_frame",
+    "steel": "mcprison:block/steel",
+    "vent_frame": "mcprison:block/vent_frame"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        3,
+        2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#vent_frame",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#vent_frame"
+        },
+        "east": {
+          "texture": "#vent_frame",
+          "cullface": "east"
+        },
+        "west": {
+          "texture": "#vent_frame",
+          "cullface": "west"
+        },
+        "up": {
+          "texture": "#vent_frame"
+        },
+        "down": {
+          "texture": "#vent_frame",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        14
+      ],
+      "to": [
+        16,
+        3,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#vent_frame"
+        },
+        "south": {
+          "texture": "#vent_frame",
+          "cullface": "south"
+        },
+        "east": {
+          "texture": "#vent_frame",
+          "cullface": "east"
+        },
+        "west": {
+          "texture": "#vent_frame",
+          "cullface": "west"
+        },
+        "up": {
+          "texture": "#vent_frame"
+        },
+        "down": {
+          "texture": "#vent_frame",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        2
+      ],
+      "to": [
+        2,
+        3,
+        14
+      ],
+      "faces": {
+        "east": {
+          "texture": "#vent_frame"
+        },
+        "west": {
+          "texture": "#vent_frame",
+          "cullface": "west"
+        },
+        "up": {
+          "texture": "#vent_frame"
+        },
+        "down": {
+          "texture": "#vent_frame",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        14,
+        0,
+        2
+      ],
+      "to": [
+        16,
+        3,
+        14
+      ],
+      "faces": {
+        "east": {
+          "texture": "#vent_frame",
+          "cullface": "east"
+        },
+        "west": {
+          "texture": "#vent_frame"
+        },
+        "up": {
+          "texture": "#vent_frame"
+        },
+        "down": {
+          "texture": "#vent_frame",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        0.75,
+        3
+      ],
+      "to": [
+        14,
+        2.25,
+        4.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#steel"
+        },
+        "south": {
+          "texture": "#steel"
+        },
+        "up": {
+          "texture": "#steel"
+        },
+        "down": {
+          "texture": "#steel"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        0.75,
+        6
+      ],
+      "to": [
+        14,
+        2.25,
+        7.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#steel"
+        },
+        "south": {
+          "texture": "#steel"
+        },
+        "up": {
+          "texture": "#steel"
+        },
+        "down": {
+          "texture": "#steel"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        0.75,
+        9
+      ],
+      "to": [
+        14,
+        2.25,
+        10.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#steel"
+        },
+        "south": {
+          "texture": "#steel"
+        },
+        "up": {
+          "texture": "#steel"
+        },
+        "down": {
+          "texture": "#steel"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        0.75,
+        12
+      ],
+      "to": [
+        14,
+        2.25,
+        13.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#steel"
+        },
+        "south": {
+          "texture": "#steel"
+        },
+        "up": {
+          "texture": "#steel"
+        },
+        "down": {
+          "texture": "#steel"
+        }
+      }
+    }
+  ]
+}
