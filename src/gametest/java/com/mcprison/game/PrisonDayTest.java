@@ -49,6 +49,7 @@ public class PrisonDayTest implements FabricGameTest {
 	public void mobsLiveThroughADay(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		PrisonGame game = PrisonGame.get();
+		List.copyOf(level.getServer().getPlayerList().getPlayers()).forEach(level.getServer().getPlayerList()::remove);
 		level.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(true, level.getServer());
 		if (game.layout() == null) {
 			game.begin(new BlockPos(20000, 64, 20000));

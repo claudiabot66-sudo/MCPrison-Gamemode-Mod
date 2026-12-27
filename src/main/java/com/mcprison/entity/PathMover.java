@@ -126,21 +126,10 @@ final class PathMover {
 			b.append(" path=null");
 		} else {
 			b.append(" reach=" + p.canReach() + " nodes=" + p.getNodeCount() + " end=" + (p.getEndNode() == null ? null : p.getEndNode().asBlockPos().toShortString()) + " next=");
-			for (int i = 0; i < Math.min(5, p.getNodeCount()); i++) {
+			for (int i = Math.max(0, p.getNextNodeIndex() - 1); i < Math.min(p.getNextNodeIndex() + 4, p.getNodeCount()); i++) {
 				b.append(p.getNode(i).asBlockPos().toShortString()).append(p.getNode(i).type).append(" | ");
 			}
 		}
 		System.out.println(b);
-		BlockPos c = mob.blockPosition();
-		for (int y = 0; y < 2; y++) {
-			for (int z = -2; z <= 2; z++) {
-				StringBuilder r = new StringBuilder("[stuck]   y" + y + " ");
-				for (int x = -2; x <= 2; x++) {
-					String n = mob.level().getBlockState(c.offset(x, y, z)).toString().replace("Block{mcprison:", "").replace("Block{minecraft:", "");
-					r.append(String.format("%-44s", n.length() > 43 ? n.substring(0, 43) : n));
-				}
-				System.out.println(r);
-			}
-		}
 	}
 }
